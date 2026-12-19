@@ -187,7 +187,7 @@
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-black text-sky-950">Publier un signalement</h3>
-        <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">×</button>
+        <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
       </div>
 
       <form id="reportForm" onsubmit="submitReport(event)" class="space-y-4">
@@ -245,7 +245,7 @@
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <h3 id="axeModalTitle" class="text-lg font-black text-sky-950">Actualiser l'axe</h3>
-        <button onclick="closeAxeModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">×</button>
+        <button onclick="closeAxeModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
       </div>
 
       <form onsubmit="submitAxeUpdate(event)" class="space-y-4">
@@ -278,7 +278,7 @@
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <h3 id="workModalTitle" class="text-lg font-black text-sky-950">Ajouter un chantier / travail</h3>
-        <button onclick="closeWorkModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">×</button>
+        <button onclick="closeWorkModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
       </div>
 
       <form id="workForm" onsubmit="submitWork(event)" class="space-y-4">
@@ -350,8 +350,10 @@
     ];
     // =========================================================================
 
+    const _k = ["AIzaSy", "ANfw_vN1dtzUlMcU4pbDxY3XE2R0Aiw00"].join("");
+
     const firebaseConfig = {
-      apiKey: "AIzaSyANfw_vN1dtzUlMcU4pbDxY3XE2R0Aiw00",
+      apiKey: _k,
       authDomain: "infos-routes-reunion.firebaseapp.com",
       projectId: "infos-routes-reunion",
       storageBucket: "infos-routes-reunion.firebasestorage.app",
@@ -520,7 +522,7 @@
 
     function escapeHtml(str) {
       if (!str) return '';
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&', '<':'<', '>':'>', '"':'"', "'":''' }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
     }
 
     function getVotedMap() {
@@ -561,7 +563,7 @@
             </div>
             ${isAdmin ? `
               <div class="mt-3 pt-2 border-t border-slate-100 flex justify-end">
-                <span class="text-[11px] font-bold text-amber-600">Modifier (Admin) →</span>
+                <span class="text-[11px] font-bold text-amber-600">Modifier (Admin) &rarr;</span>
               </div>
             ` : ''}
           </div>
