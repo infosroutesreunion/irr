@@ -1,1 +1,1149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infos Routes Réunion 974 | Trafic, bouchons, accidents et travaux en direct</title>
+  <meta name="description" content="Consultez et partagez les informations routières à La Réunion : bouchons, accidents, travaux, routes barrées et dangers en direct." />
 
+  <!-- PWA & Mobile -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#082f49" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Routes 974" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #10243a;
+      --muted: #64748b;
+      --navy: #102b46;
+      --blue: #176b87;
+      --teal: #13a89e;
+      --sun: #f5b82e;
+      --paper: #f4f7f9;
+      --line: #e2e8ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+    .site-header {
+      position: relative; z-index: 40; color: white;
+      background: #102b46;
+      box-shadow: 0 8px 28px rgba(9, 30, 50, .18);
+    }
+    .header-topline {
+      height: 5px;
+      background: linear-gradient(90deg, #0d9488 0 28%, #f5b82e 28% 52%, #e87538 52% 76%, #176b87 76%);
+    }
+    .site-header-inner {
+      max-width: 1180px; margin: auto; padding: 18px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .brand-lockup { display:flex; align-items:center; gap:14px; min-width:0; }
+    .brand-mark {
+      border: 1px solid rgba(255,255,255,.25); border-radius: 15px;
+      background: linear-gradient(145deg,#f8c64b,#e99a24);
+      color: #172d42; font-size: 19px; font-weight: 900; letter-spacing:-1px;
+      padding: 12px 13px; box-shadow: 0 7px 16px rgba(0,0,0,.18); cursor:pointer;
+    }
+    .brand-title-row { display:flex; align-items:center; gap:11px; flex-wrap:wrap; }
+    .brand-copy h1 { margin:0; font-size:17px; font-weight:900; letter-spacing:.075em; line-height:1.2; }
+    .brand-copy h1 span { color:#f6c44c; }
+    .brand-copy p { margin:5px 0 0; color:#b9cbd9; font-size:11px; letter-spacing:.025em; }
+    .live-pill {
+      display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(55,211,170,.35);
+      color:#8ce5c9; background:rgba(15,159,125,.15); border-radius:999px;
+      padding:5px 9px; font-size:9px; font-weight:900; letter-spacing:.09em;
+    }
+    .live-pill i,.island-live i,.hero-eyebrow-dot {
+      width:7px; height:7px; display:inline-block; border-radius:50%; background:#4ee0a9;
+      box-shadow:0 0 0 4px rgba(78,224,169,.13); animation:pulse 2s infinite;
+    }
+    .header-actions { display:flex; align-items:center; gap:9px; }
+    .install-app { border:1px solid rgba(255,255,255,.25); border-radius:10px; padding:9px 12px;
+      background:rgba(255,255,255,.09); color:#fff; font-size:11px; font-weight:800; cursor:pointer; }
+    .admin-pill { border-radius:9px; padding:8px 10px; background:#e34c58; color:white; font-size:10px; font-weight:900; }
+    .welcome-hero {
+      position:relative; overflow:hidden; color:white;
+      background: radial-gradient(ellipse at 82% 30%,rgba(24,151,151,.36),transparent 35%),
+                  linear-gradient(118deg,#102b46 0%,#124c65 57%,#087e7c 100%);
+      min-height:320px;
+    }
+    .hero-pattern {
+      position:absolute; inset:0; opacity:.12; pointer-events:none;
+      background-image:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),
+                       linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px);
+      background-size:42px 42px; mask-image:linear-gradient(90deg,black,transparent 90%);
+    }
+    .hero-content {
+      position:relative; max-width:1180px; margin:auto; padding:46px 24px 42px;
+      display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:36px;
+    }
+    .hero-eyebrow { display:flex; align-items:center; gap:10px; color:#a8e7db; font-size:10px; font-weight:900; letter-spacing:.17em; }
+    .hero-eyebrow-dot { width:6px; height:6px; }
+    .hero-copy h2 { margin:17px 0 12px; font-size:clamp(34px,4.2vw,53px); line-height:1.04; letter-spacing:-.055em; font-weight:900; }
+    .hero-copy h2 em { color:#f7c64b; font-style:normal; }
+    .hero-copy > p { max-width:510px; margin:0; color:#d0e0e8; font-size:14px; line-height:1.8; }
+    .hero-report-button {
+      display:inline-flex; align-items:center; gap:11px; margin-top:23px; padding:13px 18px;
+      border:0; border-radius:12px; background:#f6bd3e; color:#172d42;
+      font-size:13px; font-weight:900; box-shadow:0 9px 22px rgba(4,20,34,.2); cursor:pointer;
+      transition:transform .18s,background .18s;
+    }
+    .hero-report-button:hover { transform:translateY(-2px); background:#ffd36b; }
+    .hero-report-button span { font-size:21px; line-height:12px; }
+    .hero-trust { margin-top:17px; color:#b7d2dc; font-size:10px; font-weight:600; }
+    .hero-trust span { color:#58d4ae; margin-right:6px; }
+    .hero-visual { position:relative; min-height:225px; display:flex; align-items:center; justify-content:center; }
+    .island-orbit { position:absolute; width:245px; height:245px; border:1px solid rgba(255,255,255,.15); border-radius:50%; }
+    .orbit-two { width:195px; height:195px; border-style:dashed; transform:rotate(24deg); }
+    .island-card {
+      position:relative; width:170px; height:190px; padding:15px; border-radius:22px;
+      background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.07));
+      border:1px solid rgba(255,255,255,.3); box-shadow:0 22px 50px rgba(3,20,33,.25);
+      backdrop-filter:blur(12px); transform:rotate(-5deg);
+    }
+    .island-card-top,.island-card-bottom { display:flex; align-items:center; justify-content:space-between; }
+    .island-card-top > span:first-child { font-size:19px; font-weight:900; color:#f7c64b; }
+    .island-live { display:flex; align-items:center; gap:6px; font-size:8px; font-weight:900; letter-spacing:.1em; }
+    .island-live i { width:5px; height:5px; }
+    .island-silhouette { margin:17px auto 13px; width:105px; height:95px; display:flex; align-items:center; justify-content:center;
+      text-align:center; font-size:17px; line-height:1.05; letter-spacing:.11em; font-weight:900; color:#e4faf4;
+      clip-path:polygon(47% 0,58% 10%,55% 22%,70% 30%,65% 42%,79% 50%,72% 62%,82% 73%,65% 82%,56% 100%,42% 88%,29% 92%,24% 76%,11% 68%,20% 54%,13% 42%,28% 31%,25% 19%,39% 15%);
+      background:linear-gradient(145deg,#f6c64e,#e98d38);
+    }
+    .island-card-bottom { font-size:7px; letter-spacing:.08em; color:#d4e9ed; }
+    .island-card-bottom b { color:#f6c64e; letter-spacing:2px; }
+    .floating-note {
+      position:absolute; display:flex; align-items:center; gap:9px; padding:10px 12px; border-radius:12px;
+      color:#173149; background:#fff; box-shadow:0 12px 28px rgba(2,20,35,.2);
+    }
+    .floating-note > span { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; background:#e8f5f2; font-size:16px; }
+    .floating-note b,.floating-note small { display:block; white-space:nowrap; }
+    .floating-note b { font-size:10px; font-weight:900; }
+    .floating-note small { margin-top:2px; color:#718096; font-size:8px; }
+    .note-top { top:15px; right:0; } .note-bottom { bottom:7px; left:0; }
+    .hero-bottom-line { height:4px; display:flex; }
+    .hero-bottom-line span:nth-child(1){width:28%;background:#12a89e}.hero-bottom-line span:nth-child(2){width:24%;background:#f5bd3e}
+    .hero-bottom-line span:nth-child(3){width:25%;background:#e8783e}.hero-bottom-line span:nth-child(4){flex:1;background:#1a7892}
+    .main-content { padding-top:34px; }
+    .main-content section { scroll-margin-top:90px; }
+    .main-content section > div:first-child h2 { letter-spacing:-.035em; }
+    #reportsList > div, #worksList > div {
+      border:1px solid #e3eaf0 !important; border-radius:17px !important;
+      box-shadow:0 5px 16px rgba(22,48,70,.055) !important;
+      transition:transform .18s,box-shadow .18s,border-color .18s;
+    }
+    #reportsList > div:hover, #worksList > div:hover {
+      transform:translateY(-2px); border-color:#b9d9d8 !important;
+      box-shadow:0 11px 24px rgba(22,48,70,.09) !important;
+    }
+    .main-content section h2 { color:#17344d !important; }
+    .report-filter-btn,.type-filter-btn { transition:all .16s ease; }
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+      outline:3px solid rgba(20,157,150,.35); outline-offset:2px;
+    }
+    input,select,textarea { accent-color:#0d9488; }
+    @media (max-width:760px) {
+      .site-header-inner { padding:13px 15px; }
+      .brand-mark { padding:10px 11px; font-size:16px; border-radius:12px; }
+      .brand-copy h1 { font-size:12px; letter-spacing:.045em; }
+      .brand-copy p { font-size:9px; }
+      .brand-title-row { gap:7px; }
+      .live-pill { padding:4px 6px; font-size:7px; }
+      .install-app { padding:8px; font-size:9px; }
+      .welcome-hero { min-height:0; }
+      .hero-content { grid-template-columns:1fr; gap:12px; padding:35px 20px 29px; }
+      .hero-copy h2 { font-size:39px; margin-top:13px; }
+      .hero-copy > p { font-size:12px; line-height:1.7; }
+      .hero-report-button { margin-top:18px; width:100%; justify-content:center; }
+      .hero-trust { font-size:9px; }
+      .hero-visual { min-height:185px; margin-top:4px; }
+      .island-orbit { width:190px; height:190px; }
+      .orbit-two { width:150px; height:150px; }
+      .island-card { width:135px; height:150px; padding:11px; border-radius:17px; }
+      .island-card-top > span:first-child { font-size:15px; }
+      .island-silhouette { width:82px; height:72px; font-size:13px; margin:11px auto; }
+      .floating-note { padding:8px; gap:6px; }
+      .floating-note > span { width:25px; height:25px; font-size:13px; }
+      .floating-note b { font-size:8px; } .floating-note small { font-size:7px; }
+      .note-top { right:0; top:4px; } .note-bottom { left:0; bottom:0; }
+      .main-content { padding-top:24px; }
+      .main-content section { min-width:0; }
+      #reportSectorFilters,#reportTypeFilters { overflow-x:auto; flex-wrap:nowrap; padding-bottom:5px; scrollbar-width:thin; }
+      #reportSectorFilters button,#reportTypeFilters button { flex:0 0 auto; }
+    }
+    @media (max-width:390px) {
+      .brand-copy h1 { font-size:10px; }
+      .brand-copy p { max-width:175px; }
+      .admin-pill { font-size:8px; padding:6px; }
+      .hero-copy h2 { font-size:34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-sky-50/70 via-slate-50 to-emerald-50/30 text-slate-900 min-h-screen pb-24">
+
+  <!-- Toast de confirmation visuelle -->
+  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
+    <div id="toastInner" class="bg-emerald-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-emerald-400/40 flex items-center gap-2 whitespace-nowrap">
+      <span>✅</span>
+      <span id="toastMessage">Signalement publié en direct !</span>
+    </div>
+  </div>
+
+  <!-- En-tête : identité visuelle Infos Routes Réunion -->
+  <header class="site-header">
+    <div class="header-topline"></div>
+    <div class="site-header-inner">
+      <div class="brand-lockup">
+        <button type="button" onclick="toggleAdmin()" title="Accès Admin" class="brand-mark">974</button>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1>INFOS ROUTES <span>RÉUNION</span></h1>
+            <span class="live-pill"><i></i> EN DIRECT</span>
+          </div>
+          <p>La route, on la partage ensemble.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installAppBtn" type="button" onclick="installPwaApp()" class="install-app hidden">↓ Installer l’application</button>
+        <span id="adminBadge" class="hidden admin-pill">ADMIN ACTIF</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bandeau d'accueil -->
+  <section class="welcome-hero">
+    <div class="hero-pattern"></div>
+    <div class="hero-content">
+      <div class="hero-copy">
+        <span class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> LE TRAFIC À LA RÉUNION</span>
+        <h2>Ensemble,<br><em>roulons informés.</em></h2>
+        <p>Accidents, bouchons, travaux et dangers : consultez les informations partagées par les automobilistes de toute l’île.</p>
+        <button type="button" onclick="openReportModal()" class="hero-report-button"><span>＋</span> Signaler un événement</button>
+        <div class="hero-trust"><span>●</span> Une information collaborative et actualisée en direct</div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="island-orbit orbit-one"></div>
+        <div class="island-orbit orbit-two"></div>
+        <div class="island-card">
+          <div class="island-card-top"><span>974</span><span class="island-live"><i></i> LIVE</span></div>
+          <div class="island-silhouette">ÎLE<br>DE LA<br>RÉUNION</div>
+          <div class="island-card-bottom"><span>ROUTES & MOBILITÉ</span><b>● ● ●</b></div>
+        </div>
+        <div class="floating-note note-top"><span>🚗</span><div><b>Trafic partagé</b><small>Par les Réunionnais</small></div></div>
+        <div class="floating-note note-bottom"><span>📍</span><div><b>5 secteurs</b><small>Toute l’île couverte</small></div></div>
+      </div>
+    </div>
+    <div class="hero-bottom-line"><span></span><span></span><span></span><span></span></div>
+  </section>
+
+  <main class="main-content max-w-6xl mx-auto px-4 pt-8 space-y-10">
+
+    <!-- Alerte erreur connexion Firebase éventuelle -->
+    <div id="configWarning" class="hidden bg-red-50 border-l-4 border-red-600 p-4 rounded-r-2xl shadow-sm">
+      <p class="font-bold text-red-900 text-sm">Problème de connexion Firestore</p>
+      <p id="configWarningText" class="text-xs text-red-800 mt-1">Vérifiez que Firestore Database est bien activé et que les règles sont publiées dans votre console Firebase.</p>
+    </div>
+
+    <!-- Section 1 (Haut) : Fil des signalements en direct -->
+    <section>
+      <div class="space-y-3 mb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-lg font-black text-sky-950 flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-100 text-base">🚨</span>
+              Signalements en direct
+              <span id="reportCount" class="bg-sky-950 text-amber-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+            </h2>
+            <!-- Bouton discret desktop uniquement pour compenser le retrait en haut -->
+            <button onclick="openReportModal()" class="hidden sm:inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+              <span>+</span> Signaler
+            </button>
+          </div>
+
+          <!-- Filtres par secteur -->
+          <div class="flex flex-wrap gap-1.5" id="reportSectorFilters">
+            <button onclick="setReportFilter('Tous')" data-report-filter="Tous" class="report-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm">Tous</button>
+            <button onclick="setReportFilter('Nord')" data-report-filter="Nord" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Nord</button>
+            <button onclick="setReportFilter('Ouest')" data-report-filter="Ouest" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Ouest</button>
+            <button onclick="setReportFilter('Sud')" data-report-filter="Sud" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Sud</button>
+            <button onclick="setReportFilter('Est')" data-report-filter="Est" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Est</button>
+            <button onclick="setReportFilter('Cirques & Plaines')" data-report-filter="Cirques & Plaines" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Cirques & Plaines</button>
+          </div>
+        </div>
+
+        <!-- Filtre rapide par type d'événement -->
+        <div class="flex flex-wrap gap-1.5" id="reportTypeFilters">
+          <button onclick="setTypeFilter('Tous')" data-type-filter="Tous" class="type-filter-btn bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full cursor-pointer shadow-sm">Tous types</button>
+          <button onclick="setTypeFilter('Bouchon / Ralentissement')" data-type-filter="Bouchon / Ralentissement" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🚗 Bouchon</button>
+          <button onclick="setTypeFilter('Accident')" data-type-filter="Accident" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">💥 Accident</button>
+          <button onclick="setTypeFilter('Travaux / Route barrée')" data-type-filter="Travaux / Route barrée" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🚧 Travaux</button>
+          <button onclick="setTypeFilter('Éboulis / Chaussée dégradée')" data-type-filter="Éboulis / Chaussée dégradée" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🪨 Éboulis</button>
+          <button onclick="setTypeFilter('Radier submergé / Inondation')" data-type-filter="Radier submergé / Inondation" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🌊 Radier</button>
+          <button onclick="setTypeFilter('Véhicule en panne')" data-type-filter="Véhicule en panne" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🛠️ Panne</button>
+          <button onclick="setTypeFilter('Danger')" data-type-filter="Danger" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">⚠️ Danger</button>
+          <button onclick="setTypeFilter('Fortes pluies / Brouillard / Vents forts')" data-type-filter="Fortes pluies / Brouillard / Vents forts" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🌧️ Météo</button>
+        </div>
+      </div>
+
+      <div id="reportsList" class="space-y-3">
+        <div class="bg-white rounded-2xl p-8 text-center text-slate-500 text-sm border border-slate-200/80 shadow-sm">
+          Chargement des signalements en direct...
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2 (Bas) : Travaux en cours classés par secteur (Lecture ponctuelle getDocs) -->
+    <section class="pt-2">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3 flex-wrap">
+          <h2 class="text-lg font-black text-sky-950 flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-100 text-base">🚧</span>
+            Travaux en cours
+            <span id="worksCount" class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+          </h2>
+          <button onclick="refreshWorksManual()" title="Actualiser la liste des travaux" class="bg-white hover:bg-sky-50 text-sky-950 border border-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-sm cursor-pointer">
+            ↻
+          </button>
+          <button id="addWorkBtn" onclick="openWorkModal()" class="hidden bg-sky-950 hover:bg-sky-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow cursor-pointer">
+            + Ajouter un travail
+          </button>
+        </div>
+
+        <!-- Filtres travaux par secteur -->
+        <div class="flex flex-wrap gap-1.5" id="workSectorFilters">
+          <button onclick="setWorkFilter('Tous')" data-work-filter="Tous" class="work-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm">Tous</button>
+          <button onclick="setWorkFilter('Nord')" data-work-filter="Nord" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Nord</button>
+          <button onclick="setWorkFilter('Ouest')" data-work-filter="Ouest" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Ouest</button>
+          <button onclick="setWorkFilter('Sud')" data-work-filter="Sud" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Sud</button>
+          <button onclick="setWorkFilter('Est')" data-work-filter="Est" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Est</button>
+          <button onclick="setWorkFilter('Cirques & Plaines')" data-work-filter="Cirques & Plaines" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Cirques & Plaines</button>
+        </div>
+      </div>
+
+      <div id="worksList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm border border-slate-200/80 shadow-sm md:col-span-2">
+          Chargement des travaux par secteur...
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pied de page avec liens communautaires discrets -->
+  <footer class="max-w-5xl mx-auto px-4 pt-12 pb-6 text-center text-xs text-slate-500 space-y-2.5">
+    <div class="reunion-bar h-0.5 w-24 mx-auto rounded-full mb-3 opacity-80"></div>
+    <p class="font-semibold text-sky-950/80">Infos Routes Réunion (974)</p>
+    <p>L'information routière partagée par les Réunionnais.</p>
+
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+      <a href="https://whatsapp.com/channel/0029VbAsHw43AzNIHKZB4l1s" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-900 font-semibold transition">
+        <span>💬</span> Chaîne WhatsApp
+      </a>
+      <span class="text-slate-300">•</span>
+      <a href="https://www.facebook.com/share/g/1BEtP8N7My/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sky-700 hover:text-sky-900 font-semibold transition">
+        <span>👥</span> Groupe Facebook
+      </a>
+    </div>
+
+    <div id="adminVisitsBox" class="hidden inline-flex items-center gap-2 bg-sky-950 text-amber-300 font-semibold px-3.5 py-1.5 rounded-xl border border-sky-800 shadow-sm mt-2">
+      <span>📊 Visites cumulées (Admin) :</span>
+      <span id="adminVisitsCount" class="font-extrabold text-white">—</span>
+    </div>
+  </footer>
+
+  <!-- Bouton flottant mobile -->
+  <button onclick="openReportModal()" class="sm:hidden fixed bottom-5 right-5 z-40 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-black px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-2 border-2 border-sky-950">
+    <span class="text-lg">+</span> Signaler un incident
+  </button>
+
+  <!-- Modale : Nouveau Signalement -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-sky-950">Publier un signalement</h3>
+        <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
+      </div>
+
+      <form id="reportForm" onsubmit="submitReport(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Type d'événement</label>
+          <select id="repType" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="Bouchon / Ralentissement">🚗 Bouchon / Ralentissement</option>
+            <option value="Accident">💥 Accident</option>
+            <option value="Travaux / Route barrée">🚧 Travaux / Route barrée</option>
+            <option value="Éboulis / Chaussée dégradée">🪨 Éboulis / Chute de pierres</option>
+            <option value="Radier submergé / Inondation">🌊 Radier submergé / Inondation</option>
+            <option value="Véhicule en panne">🛠️ Véhicule en panne</option>
+            <option value="Danger">⚠️ Danger</option>
+            <option value="Fortes pluies / Brouillard / Vents forts">🌧️ Fortes pluies / Brouillard / Vents forts</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Secteur</label>
+            <select id="repSecteur" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="Nord">Nord</option>
+              <option value="Ouest">Ouest</option>
+              <option value="Sud">Sud</option>
+              <option value="Est">Est</option>
+              <option value="Cirques & Plaines">Cirques & Plaines</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Route / Commune</label>
+            <input id="repAxe" type="text" required maxlength="60" placeholder="Ex: RN1 La Possession" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Précisions (sens, voie bloquée...)</label>
+          <textarea id="repDesc" rows="3" required maxlength="280" placeholder="Ex: Voie de droite neutralisée juste avant la sortie Grande Chaloupe sens Nord -> Ouest." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Votre pseudo (optionnel)</label>
+          <input id="repAuteur" type="text" maxlength="30" placeholder="Ex: Fred 974" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeReportModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
+          <button type="submit" id="submitReportBtn" class="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer">Publier en direct</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : Ajouter ou modifier un travail (Admin uniquement) -->
+  <div id="workModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="workModalTitle" class="text-lg font-black text-sky-950">Ajouter un chantier / travail</h3>
+        <button onclick="closeWorkModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
+      </div>
+
+      <form id="workForm" onsubmit="submitWork(event)" class="space-y-4">
+        <input type="hidden" id="workIdInput" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Secteur</label>
+            <select id="workSecteur" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="Nord">Nord</option>
+              <option value="Ouest">Ouest</option>
+              <option value="Sud">Sud</option>
+              <option value="Est">Est</option>
+              <option value="Cirques & Plaines">Cirques & Plaines</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Route / Commune</label>
+            <input id="workAxe" type="text" required maxlength="60" placeholder="Ex: RN1 Saint-Denis" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Période / Horaires affichés</label>
+          <input id="workPeriode" type="text" required maxlength="80" placeholder="Ex: Nuits du 17 au 20 déc. de 20h à 5h" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Fin prévue (disparition auto)</label>
+          <input id="workEndAt" type="datetime-local" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Le chantier disparaît automatiquement pour les visiteurs une fois cette date/heure dépassée.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Description des travaux</label>
+          <textarea id="workDesc" rows="3" required maxlength="260" placeholder="Ex: Réfection chaussée et basculement de circulation sur une voie." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeWorkModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
+          <button type="submit" id="submitWorkBtn" class="bg-sky-950 hover:bg-sky-900 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer">Publier le chantier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK & Logique de l'application -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, getDocs, query, orderBy, limit, serverTimestamp, increment
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // RÉGLAGES GÉNÉRAUX, ANTI-SPAM & EXPIRATION AUTO
+    // =========================================================================
+    const CFG_REF = "821015";             // Clé de référence locale
+    const EXCLUDE_DEVICE_KEY = "irr_exclude_device"; // Exclusion dédiée de l'appareil
+    const SPAM_COOLDOWN_SEC = 120;        // Délai minimum entre 2 publications (120s = 2 min)
+    const AUTO_RESOLVE_VOTES = 3;         // Nombre de votes "Terminé" pour masquer un signalement
+    const REPORT_TTL_HOURS = {            // Expiration auto uniquement sur bouchons et accidents
+      "Bouchon / Ralentissement": 3,
+      "Accident": 2
+    };
+    const ALLOWED_REPORT_TYPES = [
+      "Bouchon / Ralentissement",
+      "Accident",
+      "Travaux / Route barrée",
+      "Éboulis / Chaussée dégradée",
+      "Radier submergé / Inondation",
+      "Véhicule en panne",
+      "Danger",
+      "Fortes pluies / Brouillard / Vents forts"
+    ];
+    // =========================================================================
+
+    const _k = ["AIzaSy", "ANfw_vN1dtzUlMcU4pbDxY3XE2R0Aiw00"].join("");
+
+    const firebaseConfig = {
+      apiKey: _k,
+      authDomain: "infos-routes-reunion.firebaseapp.com",
+      projectId: "infos-routes-reunion",
+      storageBucket: "infos-routes-reunion.firebasestorage.app",
+      messagingSenderId: "323157121074",
+      appId: "1:323157121074:web:87f916d2b93d68b79b442b"
+    };
+
+    let db = null;
+    let isAdmin = localStorage.getItem('irr_admin_mode') === 'true';
+    let currentReportFilter = 'Tous';
+    let currentTypeFilter = 'Tous';
+    let currentWorkFilter = 'Tous';
+    let allReports = [];
+    let allWorks = [];
+    let totalVisits = null;
+    let deferredPrompt = null;
+    let toastTimer = null;
+
+    function showToast(message, variant = 'success') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const textEl = document.getElementById('toastMessage');
+      if (!banner || !inner || !textEl) return;
+
+      textEl.textContent = message;
+      inner.className = variant === 'error'
+        ? 'bg-rose-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-rose-400/40 flex items-center gap-2 whitespace-nowrap'
+        : 'bg-emerald-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-emerald-400/40 flex items-center gap-2 whitespace-nowrap';
+
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-2');
+      }, 3200);
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    window.installPwaApp = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.add('hidden');
+    };
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.add('hidden');
+    });
+
+    function updateVisitsUI() {
+      const box = document.getElementById('adminVisitsBox');
+      const countEl = document.getElementById('adminVisitsCount');
+      if (!box || !countEl) return;
+      if (isAdmin) {
+        box.classList.remove('hidden');
+        countEl.textContent = typeof totalVisits === 'number'
+          ? totalVisits.toLocaleString('fr-FR')
+          : '0';
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function updateAdminUI() {
+      const badge = document.getElementById('adminBadge');
+      const addWorkBtn = document.getElementById('addWorkBtn');
+
+      if (isAdmin) {
+        badge.classList.remove('hidden');
+        addWorkBtn.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        addWorkBtn.classList.add('hidden');
+      }
+      updateVisitsUI();
+      renderReports();
+      renderWorks();
+    }
+
+    window.toggleAdmin = () => {
+      if (isAdmin) {
+        isAdmin = false;
+        localStorage.removeItem('irr_admin_mode');
+        updateAdminUI();
+        return;
+      }
+      const code = prompt('Entrez le code secret Admin :');
+      if (code === null) return;
+      if (code.trim() === CFG_REF) {
+        isAdmin = true;
+        localStorage.setItem('irr_admin_mode', 'true');
+        updateAdminUI();
+      } else {
+        alert('Code Admin incorrect.');
+      }
+    };
+
+    function getTimestampMs(timestamp) {
+      if (!timestamp) return null;
+      if (typeof timestamp === 'number') return timestamp;
+      if (timestamp.toMillis) return timestamp.toMillis();
+      return null;
+    }
+
+    function isReportExpired(report) {
+      const ttlHours = REPORT_TTL_HOURS[report.type];
+      if (!ttlHours) return false;
+      const createdMs = getTimestampMs(report.createdAt);
+      if (!createdMs) return false;
+      return (Date.now() - createdMs) >= ttlHours * 3600000;
+    }
+
+    function timeAgo(timestamp) {
+      if (!timestamp) return "À l'instant";
+      const ms = getTimestampMs(timestamp) || Date.now();
+      const diff = Math.floor((Date.now() - ms) / 60000);
+      if (diff < 1) return "À l'instant";
+      if (diff < 60) return `Il y a ${diff} min`;
+      const hours = Math.floor(diff / 60);
+      if (hours < 24) return `Il y a ${hours} h`;
+      return `Il y a ${Math.floor(hours / 24)} j`;
+    }
+
+    function formatClockTime(timestamp) {
+      const ms = getTimestampMs(timestamp);
+      if (!ms) return '';
+      return new Date(ms).toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function getWorkEndMs(work) {
+      if (!work || !work.endAt) return null;
+      if (typeof work.endAt === 'number') return work.endAt;
+      if (typeof work.endAt === 'string') {
+        const parsed = Date.parse(work.endAt);
+        return Number.isNaN(parsed) ? null : parsed;
+      }
+      if (work.endAt.toMillis) return work.endAt.toMillis();
+      return null;
+    }
+
+    function isWorkExpired(work) {
+      const endMs = getWorkEndMs(work);
+      if (!endMs) return false;
+      return Date.now() >= endMs;
+    }
+
+    function formatEndDate(work) {
+      const endMs = getWorkEndMs(work);
+      if (!endMs) return '';
+      return new Date(endMs).toLocaleString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function toDateTimeLocalValue(ms) {
+      if (!ms) return '';
+      const d = new Date(ms);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    function getVotedMap() {
+      try {
+        return JSON.parse(localStorage.getItem('irr_voted_reports') || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function setVoted(reportId, type) {
+      const map = getVotedMap();
+      map[reportId] = type;
+      localStorage.setItem('irr_voted_reports', JSON.stringify(map));
+    }
+
+    window.shareReport = async (reportId) => {
+      const rep = allReports.find(r => r.id === reportId);
+      if (!rep) return;
+      const appUrl = window.location.origin + window.location.pathname;
+      const text = `🚨 ${rep.type} — ${rep.secteur}\n📍 ${rep.axe}\n${rep.description}\n\nInfos Routes Réunion (974) : ${appUrl}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Infos Routes Réunion (974)',
+            text
+          });
+          return;
+        } catch {
+          return;
+        }
+      }
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    };
+
+    function renderReports() {
+      const list = document.getElementById('reportsList');
+      const votedMap = getVotedMap();
+      const allowedReports = allReports.filter(r => ALLOWED_REPORT_TYPES.includes(r.type));
+      const activeReports = isAdmin ? allowedReports : allowedReports.filter(r => !isReportExpired(r));
+
+      const filtered = activeReports.filter(r => {
+        const matchSector = currentReportFilter === 'Tous' || r.secteur === currentReportFilter;
+        const matchType = currentTypeFilter === 'Tous' || r.type === currentTypeFilter;
+        return matchSector && matchType;
+      });
+
+      document.getElementById('reportCount').textContent = filtered.length;
+
+      if (!filtered.length) {
+        list.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 shadow-sm">
+            <p class="text-sky-950 font-bold text-sm">Aucun signalement actif pour ce filtre.</p>
+            <p class="text-slate-400 text-xs mt-1">La route semble dégagée ! Utilisez le bouton « + Signaler » si vous constatez un incident.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map(rep => {
+        const userVote = votedMap[rep.id];
+        const resolveVotes = rep.resolveVotes || 0;
+        const expired = isReportExpired(rep);
+        const lastConfirmedLabel = formatClockTime(rep.lastConfirmedAt);
+
+        return `
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border ${expired ? 'border-rose-300 opacity-75' : 'border-slate-200/80'} shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-sky-950 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${escapeHtml(rep.type)}</span>
+                <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(rep.secteur)}</span>
+                <span class="font-extrabold text-sm text-sky-950">${escapeHtml(rep.axe)}</span>
+                ${expired && isAdmin ? `<span class="bg-rose-100 text-rose-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Expiré (masqué aux visiteurs)</span>` : ''}
+              </div>
+              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(rep.description)}</p>
+              <div class="text-xs text-slate-400 flex flex-wrap items-center gap-2 pt-0.5">
+                <span>Par <strong class="text-slate-600">${escapeHtml(rep.auteur || 'Automobiliste 974')}</strong></span>
+                <span>•</span>
+                <span>${timeAgo(rep.createdAt)}</span>
+                ${lastConfirmedLabel ? `<span>•</span><span class="text-emerald-700 font-semibold">Réactualisé à ${escapeHtml(lastConfirmedLabel)}</span>` : ''}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
+              <div class="flex items-center gap-2">
+                <button onclick="window.confirmReport('${rep.id}')" ${userVote ? 'disabled' : ''} class="${userVote === 'confirm' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'} disabled:opacity-75 border text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
+                  <span>👍 Toujours en cours</span>
+                  <span class="${userVote === 'confirm' ? 'bg-white text-emerald-700' : 'bg-emerald-600 text-white'} px-1.5 py-0.5 rounded-md text-[11px]">${rep.confirmations || 1}</span>
+                </button>
+                <button onclick="window.shareReport('${rep.id}')" title="Partager ce signalement" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-2.5 py-2 rounded-xl transition cursor-pointer">
+                  📤 Partager
+                </button>
+              </div>
+
+              ${isAdmin ? `
+                <button onclick="window.adminResolveReport('${rep.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm cursor-pointer">
+                  🗑️ Terminé (Admin)
+                </button>
+              ` : `
+                <button onclick="window.voteResolveReport('${rep.id}', ${resolveVotes})" ${userVote ? 'disabled' : ''} class="${userVote === 'resolve' ? 'text-slate-700 font-bold' : 'text-slate-500 hover:text-slate-800'} disabled:opacity-60 text-xs font-medium px-2 py-1 cursor-pointer">
+                  ✓ Terminé ? (${resolveVotes}/${AUTO_RESOLVE_VOTES})
+                </button>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderWorks() {
+      const list = document.getElementById('worksList');
+      const activeWorks = isAdmin ? allWorks : allWorks.filter(w => !isWorkExpired(w));
+      const filtered = currentWorkFilter === 'Tous'
+        ? activeWorks
+        : activeWorks.filter(w => w.secteur === currentWorkFilter);
+
+      document.getElementById('worksCount').textContent = filtered.length;
+
+      if (!filtered.length) {
+        list.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 shadow-sm md:col-span-2">
+            <p class="text-sky-950 font-bold text-sm">Aucun chantier signalé dans ce secteur.</p>
+            <p class="text-slate-400 text-xs mt-1">${isAdmin ? 'Cliquez sur "+ Ajouter un travail" pour publier un chantier.' : 'Consultez les autres secteurs ou revenez vérifier avant votre départ.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map(w => {
+        const expired = isWorkExpired(w);
+        const endLabel = formatEndDate(w);
+
+        return `
+          <article class="bg-white rounded-2xl p-4 border ${expired ? 'border-rose-300 opacity-75' : 'border-slate-200/80'} shadow-sm flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(w.secteur)}</span>
+                  <h3 class="font-extrabold text-sm text-sky-950">${escapeHtml(w.axe)}</h3>
+                  ${expired && isAdmin ? `<span class="bg-rose-100 text-rose-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Expiré (masqué aux visiteurs)</span>` : ''}
+                </div>
+                ${isAdmin ? `
+                  <div class="flex items-center gap-3">
+                    <button onclick="window.openWorkModal('${w.id}')" class="text-xs font-bold text-amber-700 hover:text-amber-900 cursor-pointer">
+                      ✏️ Modifier
+                    </button>
+                    <button onclick="window.deleteWork('${w.id}')" class="text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer">
+                      🗑️ Supprimer
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+              <p class="text-xs font-semibold text-teal-800">🕒 ${escapeHtml(w.periode)}${endLabel ? ` • Fin : ${escapeHtml(endLabel)}` : ''}</p>
+              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(w.description)}</p>
+            </div>
+            <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-100">
+              Ajouté ${timeAgo(w.createdAt)}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function loadWorks(notify = false) {
+      if (!db) return;
+      try {
+        const qWorks = query(collection(db, "travaux"), orderBy("createdAt", "desc"), limit(20));
+        const snapshot = await getDocs(qWorks);
+        allWorks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderWorks();
+        if (notify) showToast("Liste des travaux actualisée.");
+      } catch (err) {
+        document.getElementById('configWarningText').textContent = "Erreur Firestore : " + err.message;
+        document.getElementById('configWarning').classList.remove('hidden');
+      }
+    }
+
+    window.refreshWorksManual = () => loadWorks(true);
+
+    setInterval(() => {
+      if (allReports.length) renderReports();
+      if (allWorks.some(w => getWorkEndMs(w) !== null)) renderWorks();
+    }, 30000);
+
+    window.setReportFilter = (secteur) => {
+      currentReportFilter = secteur;
+      document.querySelectorAll('.report-filter-btn').forEach(btn => {
+        btn.className = btn.dataset.reportFilter === secteur
+          ? 'report-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm'
+          : 'report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer';
+      });
+      renderReports();
+    };
+
+    window.setTypeFilter = (type) => {
+      currentTypeFilter = type;
+      document.querySelectorAll('.type-filter-btn').forEach(btn => {
+        btn.className = btn.dataset.typeFilter === type
+          ? 'type-filter-btn bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full cursor-pointer shadow-sm'
+          : 'type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer';
+      });
+      renderReports();
+    };
+
+    window.setWorkFilter = (secteur) => {
+      currentWorkFilter = secteur;
+      document.querySelectorAll('.work-filter-btn').forEach(btn => {
+        btn.className = btn.dataset.workFilter === secteur
+          ? 'work-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm'
+          : 'work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer';
+      });
+      renderWorks();
+    };
+
+    window.openReportModal = () => {
+      if (!isAdmin) {
+        const lastPost = Number(localStorage.getItem('irr_last_post_ts') || 0);
+        const elapsedSec = Math.floor((Date.now() - lastPost) / 1000);
+        if (elapsedSec < SPAM_COOLDOWN_SEC) {
+          const remaining = SPAM_COOLDOWN_SEC - elapsedSec;
+          alert(`Protection anti-spam : merci de patienter encore ${remaining} seconde(s) avant de publier un nouveau signalement.`);
+          return;
+        }
+      }
+      document.getElementById('reportModal').classList.remove('hidden');
+    };
+    window.closeReportModal = () => document.getElementById('reportModal').classList.add('hidden');
+
+    window.openWorkModal = (workId = null) => {
+      if (!isAdmin) return;
+      const form = document.getElementById('workForm');
+      const idInput = document.getElementById('workIdInput');
+      const titleEl = document.getElementById('workModalTitle');
+      const submitBtn = document.getElementById('submitWorkBtn');
+
+      if (workId) {
+        const work = allWorks.find(w => w.id === workId);
+        if (!work) return;
+        idInput.value = work.id;
+        document.getElementById('workSecteur').value = work.secteur || 'Nord';
+        document.getElementById('workAxe').value = work.axe || '';
+        document.getElementById('workPeriode').value = work.periode || '';
+        document.getElementById('workEndAt').value = toDateTimeLocalValue(getWorkEndMs(work));
+        document.getElementById('workDesc').value = work.description || '';
+        titleEl.textContent = 'Modifier le chantier / travail';
+        submitBtn.textContent = 'Enregistrer les modifications';
+      } else {
+        form.reset();
+        idInput.value = '';
+        titleEl.textContent = 'Ajouter un chantier / travail';
+        submitBtn.textContent = 'Publier le chantier';
+      }
+
+      document.getElementById('workModal').classList.remove('hidden');
+    };
+    window.closeWorkModal = () => {
+      document.getElementById('workModal').classList.add('hidden');
+      document.getElementById('workIdInput').value = '';
+    };
+
+    window.submitReport = async (e) => {
+      e.preventDefault();
+
+      const selectedType = document.getElementById('repType').value;
+      if (!ALLOWED_REPORT_TYPES.includes(selectedType)) {
+        alert("Ce type de signalement n'est pas autorisé sur l'application.");
+        return;
+      }
+
+      if (!isAdmin) {
+        const lastPost = Number(localStorage.getItem('irr_last_post_ts') || 0);
+        const elapsedSec = Math.floor((Date.now() - lastPost) / 1000);
+        if (elapsedSec < SPAM_COOLDOWN_SEC) {
+          alert(`Protection anti-spam : patientez encore ${SPAM_COOLDOWN_SEC - elapsedSec} seconde(s).`);
+          return;
+        }
+      }
+
+      const btn = document.getElementById('submitReportBtn');
+      btn.disabled = true;
+      btn.textContent = 'Publication...';
+
+      const newReport = {
+        type: selectedType,
+        secteur: document.getElementById('repSecteur').value,
+        axe: document.getElementById('repAxe').value.trim(),
+        description: document.getElementById('repDesc').value.trim(),
+        auteur: document.getElementById('repAuteur').value.trim() || (isAdmin ? 'Admin 974' : 'Automobiliste 974'),
+        confirmations: 1,
+        resolveVotes: 0,
+        createdAt: serverTimestamp()
+      };
+
+      try {
+        await addDoc(collection(db, "signalements"), newReport);
+        if (!isAdmin) {
+          localStorage.setItem('irr_last_post_ts', String(Date.now()));
+        }
+        document.getElementById('reportForm').reset();
+        window.closeReportModal();
+        showToast("Signalement publié en direct !");
+      } catch (err) {
+        alert("Erreur lors de l'envoi : " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publier en direct';
+      }
+    };
+
+    window.submitWork = async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      const endInput = document.getElementById('workEndAt').value;
+      const endMs = Date.parse(endInput);
+      if (!endInput || Number.isNaN(endMs)) {
+        alert("Veuillez saisir une date et heure de fin valides.");
+        return;
+      }
+
+      const editingId = document.getElementById('workIdInput').value.trim();
+      const btn = document.getElementById('submitWorkBtn');
+      btn.disabled = true;
+      btn.textContent = editingId ? 'Mise à jour...' : 'Enregistrement...';
+
+      const workData = {
+        secteur: document.getElementById('workSecteur').value,
+        axe: document.getElementById('workAxe').value.trim(),
+        periode: document.getElementById('workPeriode').value.trim(),
+        endAt: endMs,
+        description: document.getElementById('workDesc').value.trim()
+      };
+
+      try {
+        if (editingId) {
+          await updateDoc(doc(db, "travaux", editingId), workData);
+          showToast("Chantier mis à jour.");
+        } else {
+          await addDoc(collection(db, "travaux"), {
+            ...workData,
+            createdAt: serverTimestamp()
+          });
+          showToast("Chantier ajouté.");
+        }
+        document.getElementById('workForm').reset();
+        document.getElementById('workIdInput').value = '';
+        window.closeWorkModal();
+        await loadWorks();
+      } catch (err) {
+        alert("Erreur lors de l'enregistrement du chantier : " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publier le chantier';
+      }
+    };
+
+    window.deleteWork = async (id) => {
+      if (!isAdmin) return;
+      if (!confirm('Supprimer ce chantier de la liste ?')) return;
+      await deleteDoc(doc(db, "travaux", id));
+      showToast("Chantier supprimé.");
+      await loadWorks();
+    };
+
+    window.confirmReport = async (id) => {
+      const votedMap = getVotedMap();
+      if (votedMap[id]) return;
+      setVoted(id, 'confirm');
+      await updateDoc(doc(db, "signalements", id), {
+        confirmations: increment(1),
+        lastConfirmedAt: serverTimestamp()
+      });
+      showToast("Confirmation enregistrée.");
+    };
+
+    window.voteResolveReport = async (id, currentResolveVotes) => {
+      const votedMap = getVotedMap();
+      if (votedMap[id]) return;
+      setVoted(id, 'resolve');
+      const nextVotes = currentResolveVotes + 1;
+      if (nextVotes >= AUTO_RESOLVE_VOTES) {
+        await deleteDoc(doc(db, "signalements", id));
+        showToast("Signalement clôturé.");
+      } else {
+        await updateDoc(doc(db, "signalements", id), { resolveVotes: nextVotes });
+        showToast("Vote enregistré.");
+      }
+    };
+
+    window.adminResolveReport = async (id) => {
+      if (!isAdmin) return;
+      if (!confirm('Marquer cet événement comme terminé et le retirer immédiatement ?')) return;
+      await deleteDoc(doc(db, "signalements", id));
+      showToast("Signalement retiré.");
+    };
+
+    async function trackSessionVisit(firestoreDb) {
+      try {
+        if (isAdmin) return;
+        if (localStorage.getItem(EXCLUDE_DEVICE_KEY) === "true") return;
+        if (sessionStorage.getItem('irr_visit_counted') === '1') return;
+        sessionStorage.setItem('irr_visit_counted', '1');
+        await setDoc(doc(firestoreDb, "stats", "visites"), {
+          total: increment(1),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch {
+        // Ignore silencieux si les règles bloquent l'écriture
+      }
+    }
+
+    updateAdminUI();
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+
+      trackSessionVisit(db);
+      loadWorks();
+
+      onSnapshot(doc(db, "stats", "visites"), (snap) => {
+        totalVisits = snap.exists() && typeof snap.data().total === 'number'
+          ? snap.data().total
+          : 0;
+        updateVisitsUI();
+      }, () => {});
+
+      const qReports = query(collection(db, "signalements"), orderBy("createdAt", "desc"), limit(40));
+      onSnapshot(qReports, (snapshot) => {
+        allReports = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderReports();
+      }, (err) => {
+        document.getElementById('configWarningText').textContent = "Erreur Firestore : " + err.message;
+        document.getElementById('configWarning').classList.remove('hidden');
+      });
+    } catch (err) {
+      document.getElementById('configWarningText').textContent = "Erreur d'initialisation : " + err.message;
+      document.getElementById('configWarning').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
