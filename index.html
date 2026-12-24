@@ -243,7 +243,7 @@
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   </style>
 
-</head>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
 <body class="bg-gradient-to-b from-sky-50/70 via-slate-50 to-emerald-50/30 text-slate-900 min-h-screen pb-24">
 
   <!-- Toast de confirmation visuelle -->
@@ -273,7 +273,7 @@
         <span id="adminBadge" class="hidden admin-pill">ADMIN ACTIF</span>
       </div>
     </div>
-  </header>
+  <button id="adminNoticeBtn" class="hidden" onclick="window.setNotice()">📢 Ajouter un message en haut de page</button></header>
 
   <!-- Bandeau d'accueil -->
   <section class="welcome-hero">
@@ -314,7 +314,7 @@
     </div>
 
     <!-- Section 1 : Signalements -->
-    <section id="signalements">
+    <section id="signalements"><div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4"><strong>📢 Information trafic</strong><p id="messageText"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
       <div class="space-y-3 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center justify-between gap-3">
@@ -462,7 +462,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Route / Commune</label>
-            <input id="repAxe" type="text" required maxlength="60" placeholder="Ex: RN1 La Possession" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="button" class="text-sky-700" onclick="if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{reportPosition={lat:p.coords.latitude,lng:p.coords.longitude};this.textContent='Position enregistrée';},()=>alert('Position indisponible'));">📍 Utiliser ma position (facultatif)</button><input id="repAxe" type="text" required maxlength="60" placeholder="Ex: RN1 La Possession" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
         </div>
 
@@ -654,6 +654,7 @@
     }
 
     function updateAdminUI() {
+      document.getElementById("adminNoticeBtn").classList.toggle("hidden",!isAdmin); document.getElementById("removeMessage").classList.toggle("hidden",!isAdmin);
       const badge = document.getElementById('adminBadge');
       const addWorkBtn = document.getElementById('addWorkBtn');
 
@@ -776,6 +777,13 @@
       localStorage.setItem('irr_voted_reports', JSON.stringify(map));
     }
 
+    window.adminConfirm=async id=>{if(!isAdmin)return; await updateDoc(doc(db,"signalements",id),{lastConfirmedAt:serverTimestamp(),confirmations:increment(1)});showToast("Événement actualisé.");};
+    window.editReport=async id=>{if(!isAdmin)return; const r=allReports.find(x=>x.id===id); if(!r)return; const axe=prompt("Lieu / axe",r.axe); if(axe===null)return; const description=prompt("Description",r.description); if(description===null)return; await updateDoc(doc(db,"signalements",id),{axe:axe.trim(),description:description.trim()});showToast("Événement modifié.");};
+    let reportPosition={}; let map;
+    function drawMap(){if(!window.L)return; if(!map){map=L.map('map').setView([-21.115,55.536],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);window.markers=L.layerGroup().addTo(map);} window.markers.clearLayers();allReports.filter(r=>!isReportExpired(r)&&Number.isFinite(r.lat)&&Number.isFinite(r.lng)).forEach(r=>L.marker([r.lat,r.lng]).addTo(window.markers).bindPopup('<strong>'+escapeHtml(r.type)+'</strong><p>'+escapeHtml(r.axe)+'</p><p>'+escapeHtml(r.description)+'</p>'));}
+    window.setNotice=async()=>{if(!isAdmin)return;const t=prompt('Message à afficher en haut de page :');if(t!==null&&t.trim())await setDoc(doc(db,'annonces','principale'),{text:t.trim()});};
+    window.removeNotice=async()=>{if(isAdmin&&confirm('Supprimer ce message ?'))await deleteDoc(doc(db,'annonces','principale'));};
+    const noticeTimer=setInterval(()=>{if(!db)return;clearInterval(noticeTimer);onSnapshot(doc(db,'annonces','principale'),snap=>{const el=document.getElementById('adminMessage');el.classList.toggle('hidden',!snap.exists());document.getElementById('messageText').textContent=snap.exists()?snap.data().text:'';},()=>{});},500);
     window.shareReport = async (reportId) => {
       const rep = allReports.find(r => r.id === reportId);
       if (!rep) return;
@@ -797,6 +805,7 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     };
 
+    window.shareFacebook=id=>{const r=allReports.find(x=>x.id===id);if(!r)return;const url=location.origin+location.pathname+'#event-'+id;window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(r.type+' - '+r.axe+' '+r.description),'_blank','noopener,noreferrer');};
     function renderReports() {
       const list = document.getElementById('reportsList');
       const votedMap = getVotedMap();
@@ -826,9 +835,11 @@
         const resolveVotes = rep.resolveVotes || 0;
         const expired = isReportExpired(rep);
         const lastConfirmedLabel = formatClockTime(rep.lastConfirmedAt);
+        const age=Date.now()-getTimestampMs(rep.lastConfirmedAt || rep.createdAt);
+        const freshness=age<1800000?'🟢 Récent':age<3600000?'🟠 À confirmer':'🔴 Non confirmé récemment';
 
         return `
-          <article class="bg-white rounded-2xl p-4 sm:p-5 border ${expired ? 'border-rose-300 opacity-75' : 'border-slate-200/80'} shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <article id="event-${rep.id}" class="bg-white rounded-2xl p-4 sm:p-5 border ${expired ? 'border-rose-300 opacity-75' : 'border-slate-200/80'} shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-2">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="bg-sky-950 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${escapeHtml(rep.type)}</span>
@@ -836,7 +847,7 @@
                 <span class="font-extrabold text-sm text-sky-950">${escapeHtml(rep.axe)}</span>
                 ${expired && isAdmin ? `<span class="bg-rose-100 text-rose-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Expiré (masqué aux visiteurs)</span>` : ''}
               </div>
-              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(rep.description)}</p>
+              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(rep.description)}</p><p class="text-xs">${freshness}</p>
               <div class="text-xs text-slate-400 flex flex-wrap items-center gap-2 pt-0.5">
                 <span>Par <strong class="text-slate-600">${escapeHtml(rep.auteur || 'Automobiliste 974')}</strong></span>
                 <span>•</span>
@@ -853,11 +864,11 @@
                 </button>
                 <button onclick="window.shareReport('${rep.id}')" title="Partager ce signalement" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-2.5 py-2 rounded-xl transition cursor-pointer">
                   📤 Partager
-                </button>
+                </button><button onclick="window.shareFacebook('${rep.id}')" class="text-blue-700 text-xs">Facebook</button>
               </div>
 
               ${isAdmin ? `
-                <button onclick="window.adminResolveReport('${rep.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm cursor-pointer">
+                <button onclick="window.adminConfirm('${rep.id}')" class="bg-emerald-600 text-white rounded-xl px-3 py-2">✓ Toujours là</button><button onclick="window.editReport('${rep.id}')" class="bg-indigo-100 rounded-xl px-3 py-2">✏️ Modifier</button><button onclick="window.adminResolveReport('${rep.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm cursor-pointer">
                   🗑️ Terminé (Admin)
                 </button>
               ` : `
@@ -873,7 +884,7 @@
 
     // Réévalue les expirations et l'âge affiché toutes les 30 secondes.
     setInterval(() => {
-      if (allReports.length) renderReports();
+      if (allReports.length) renderReports(); drawMap();
       if (allWorks.length) renderWorks();
     }, 30000);
 
@@ -1057,16 +1068,19 @@
         description: document.getElementById('repDesc').value.trim(),
         auteur: document.getElementById('repAuteur').value.trim() || (isAdmin ? 'Admin 974' : 'Automobiliste 974'),
         confirmations: 1,
+        ...reportPosition,
         resolveVotes: 0,
         createdAt: serverTimestamp()
       };
 
       try {
+        const duplicate=allReports.find(r=>r.type===newReport.type && r.secteur===newReport.secteur && r.axe.trim().toLowerCase()===newReport.axe.toLowerCase() && Date.now()-getTimestampMs(r.createdAt)<900000);
+        if(duplicate && confirm("Un événement similaire a été publié il y a moins de 15 minutes. Cliquez sur OK pour confirmer qu'il est toujours là, ou Annuler pour publier un nouveau signalement.")){await updateDoc(doc(db,"signalements",duplicate.id),{confirmations:increment(1),lastConfirmedAt:serverTimestamp()}); window.closeReportModal(); showToast("Événement confirmé."); return;}
         await addDoc(collection(db, "signalements"), newReport);
         if (!isAdmin) {
           localStorage.setItem('irr_last_post_ts', String(Date.now()));
         }
-        document.getElementById('reportForm').reset();
+        document.getElementById('reportForm').reset(); reportPosition={};
         window.closeReportModal();
         showToast("Signalement publié en direct !");
       } catch (err) {
@@ -1198,7 +1212,7 @@
       const qReports = query(collection(db, "signalements"), orderBy("createdAt", "desc"), limit(40));
       onSnapshot(qReports, (snapshot) => {
         allReports = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderReports();
+        renderReports(); drawMap();
       }, (err) => {
         document.getElementById('configWarningText').textContent = "Erreur Firestore : " + err.message;
         document.getElementById('configWarning').classList.remove('hidden');
