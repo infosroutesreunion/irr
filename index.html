@@ -428,7 +428,7 @@
 
   <!-- Modale : Nouveau Signalement -->
   <div id="reportModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-black text-sky-950">Publier un signalement</h3>
         <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
@@ -462,10 +462,24 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Route / Commune</label>
-            <button type="button" class="text-sky-700" onclick="if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{reportPosition={lat:p.coords.latitude,lng:p.coords.longitude};this.textContent='Position enregistrée';},()=>alert('Position indisponible'));">📍 Utiliser ma position (facultatif)</button><input id="repAxe" type="text" required maxlength="60" placeholder="Ex: RN1 La Possession" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <input id="repAxe" type="text" required maxlength="60" placeholder="Ex: RN1 La Possession" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
         </div>
 
+        <section class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-3" aria-label="Localisation de l'événement">
+          <h4 class="font-bold text-sky-950">📍 Où se trouve l'événement ?</h4>
+          <button type="button" onclick="locateReport()" class="w-full rounded-lg bg-white border border-sky-300 p-3 text-left">📡 Utiliser ma position actuelle (GPS)</button>
+          <button type="button" onclick="openLocationMap()" class="w-full rounded-lg bg-white border border-sky-300 p-3 text-left">🗺️ Placer le point sur la carte</button>
+          <label for="placeSearch" class="block text-sm font-bold">Rechercher une commune ou une route</label>
+          <div class="flex gap-2"><input id="placeSearch" maxlength="100" placeholder="Ex : Cambaie, RN2, Saint-Denis" class="min-w-0 flex-1 rounded-lg border p-2"/><button type="button" onclick="searchReportPlace()" class="rounded-lg bg-sky-800 text-white px-3">Rechercher</button></div>
+          <p class="text-xs text-slate-600">La recherche de lieux est envoyée à OpenStreetMap (Nominatim). Ne saisissez pas de données personnelles.</p>
+          <div id="placeResults" class="space-y-1"></div>
+          <div id="reportLocationMap" class="hidden" style="height:240px;border-radius:12px;z-index:0"></div>
+          <p id="positionStatus" role="status" class="text-sm font-semibold text-sky-800">Aucune position choisie : vous pouvez publier avec une localisation approximative (commune / axe), sans marqueur précis.</p>
+          <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="approxPosition"/> Position approximative (par exemple, centre de la commune)</label>
+          <button type="button" onclick="clearReportPosition()" class="text-sm underline">Retirer la position</button>
+        </section>
+        <div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="reportSource">Comment avez-vous obtenu l'information ?</label><select id="reportSource" class="w-full rounded-xl border p-2"><option value="non_precise">Non précisé</option><option value="sur_place">Je suis sur place</option><option value="communaute">Information transmise par un membre</option><option value="autre">Information entendue ou consultée</option></select></div>
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Précisions (sens, voie bloquée...)</label>
           <textarea id="repDesc" rows="3" required maxlength="280" placeholder="Ex: Voie de droite neutralisée juste avant la sortie Grande Chaloupe sens Nord -> Ouest." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
@@ -780,7 +794,41 @@
     window.adminConfirm=async id=>{if(!isAdmin)return; await updateDoc(doc(db,"signalements",id),{lastConfirmedAt:serverTimestamp(),confirmations:increment(1)});showToast("Événement actualisé.");};
     window.editReport=async id=>{if(!isAdmin)return; const r=allReports.find(x=>x.id===id); if(!r)return; const axe=prompt("Lieu / axe",r.axe); if(axe===null)return; const description=prompt("Description",r.description); if(description===null)return; await updateDoc(doc(db,"signalements",id),{axe:axe.trim(),description:description.trim()});showToast("Événement modifié.");};
     let reportPosition={}; let map;
-    function drawMap(){if(!window.L)return; if(!map){map=L.map('map').setView([-21.115,55.536],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);window.markers=L.layerGroup().addTo(map);} window.markers.clearLayers();allReports.filter(r=>!isReportExpired(r)&&Number.isFinite(r.lat)&&Number.isFinite(r.lng)).forEach(r=>L.marker([r.lat,r.lng]).addTo(window.markers).bindPopup('<strong>'+escapeHtml(r.type)+'</strong><p>'+escapeHtml(r.axe)+'</p><p>'+escapeHtml(r.description)+'</p>'));}
+    function drawMap(){if(!window.L)return; if(!map){map=L.map('map').setView([-21.115,55.536],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);window.markers=L.layerGroup().addTo(map);} window.markers.clearLayers();allReports.filter(r=>!isReportExpired(r)&&Number.isFinite(r.lat)&&Number.isFinite(r.lng)).forEach(r=>L.circleMarker([r.lat,r.lng],{radius:9,color:({'Accident':'#dc2626','Bouchon / Ralentissement':'#ea580c','Travaux / Route barrée':'#ca8a04','Véhicule en panne':'#2563eb','Danger':'#9333ea'}[r.type]||'#475569'),fillOpacity:.85}).addTo(window.markers).bindPopup('<strong>'+escapeHtml(r.type)+'</strong><p>'+escapeHtml(r.axe)+'</p><p>'+escapeHtml(r.description)+'</p><p>'+ (r.positionApprox ? 'Localisation approximative' : 'Position renseignée') +'</p>'));}
+
+    let pickerMap, pickerMarker, searchAbort;
+    function positionStatus(t){document.getElementById('positionStatus').textContent=t;}
+    function setReportPosition(lat,lng,method,approx=false){
+      if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -21.5||lat > -20.8||lng < 55.1||lng > 56.0){positionStatus('Position hors de La Réunion ou invalide.');return false;}
+      reportPosition={lat,lng,positionMethod:method,positionApprox:approx};
+      document.getElementById('approxPosition').checked=approx;
+      positionStatus((approx?'Position approximative':'Position choisie')+' : '+lat.toFixed(5)+', '+lng.toFixed(5));
+      if(pickerMap){if(pickerMarker)pickerMarker.remove();pickerMarker=L.marker([lat,lng]).addTo(pickerMap);pickerMap.setView([lat,lng],method==='gps'?15:pickerMap.getZoom());}
+      return true;
+    }
+    window.clearReportPosition=()=>{reportPosition={};document.getElementById('approxPosition').checked=false;positionStatus('Aucune position choisie.');if(pickerMarker){pickerMarker.remove();pickerMarker=null;}};
+    window.openLocationMap=()=>{
+      const el=document.getElementById('reportLocationMap');el.classList.remove('hidden');
+      if(!window.L){positionStatus('Carte indisponible. Réessayez ou utilisez la recherche.');return;}
+      if(!pickerMap){pickerMap=L.map(el).setView([-21.115,55.536],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(pickerMap);pickerMap.on('click',e=>setReportPosition(e.latlng.lat,e.latlng.lng,'carte',false));}
+      setTimeout(()=>pickerMap.invalidateSize(),150);
+      if(Number.isFinite(reportPosition.lat))setReportPosition(reportPosition.lat,reportPosition.lng,reportPosition.positionMethod,reportPosition.positionApprox);
+    };
+    window.locateReport=()=>{
+      if(!navigator.geolocation){positionStatus('GPS non disponible sur cet appareil.');return;}
+      positionStatus('Recherche de votre position…');
+      navigator.geolocation.getCurrentPosition(p=>{openLocationMap();setReportPosition(p.coords.latitude,p.coords.longitude,'gps',false);},()=>positionStatus('GPS refusé ou indisponible. Choisissez un point sur la carte ou recherchez un lieu.'),{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+    };
+    document.getElementById('approxPosition').addEventListener('change',e=>{if(Number.isFinite(reportPosition.lat)){reportPosition.positionApprox=e.target.checked;positionStatus(e.target.checked?'Position approximative.':'Position choisie.');}});
+    window.searchReportPlace=async()=>{
+      const q=document.getElementById('placeSearch').value.trim(), results=document.getElementById('placeResults');results.replaceChildren();if(q.length<2){positionStatus('Saisissez au moins deux caractères.');return;}
+      if(searchAbort)searchAbort.abort();const controller=new AbortController();searchAbort=controller;positionStatus('Recherche en cours…');
+      try{const u=new URL('https://nominatim.openstreetmap.org/search');u.search=new URLSearchParams({q:q+', La Réunion, France',format:'jsonv2',limit:'5',countrycodes:'fr',viewbox:'55.1,-20.8,56.0,-21.5',bounded:'1'});const res=await fetch(u,{signal:controller.signal,headers:{'Accept-Language':'fr'}});if(!res.ok)throw Error('Recherche indisponible');const data=await res.json();if(searchAbort!==controller)return;
+      if(!data.length){positionStatus('Aucun lieu trouvé. Essayez un autre nom ou placez le point sur la carte.');return;}
+      data.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='block w-full text-left text-sm bg-white rounded border p-2';b.textContent=item.display_name;b.onclick=()=>{openLocationMap();if(setReportPosition(Number(item.lat),Number(item.lon),'recherche',true)){document.getElementById('repAxe').value=q.slice(0,60);positionStatus('Lieu trouvé : position approximative. Vous pouvez déplacer le point sur la carte.');}};results.appendChild(b);});positionStatus('Choisissez un résultat.');
+      }catch(e){if(e.name!=='AbortError')positionStatus('Recherche indisponible. Utilisez la carte manuelle.');}
+    };
+
     window.setNotice=async()=>{if(!isAdmin)return;const t=prompt('Message à afficher en haut de page :');if(t!==null&&t.trim())await setDoc(doc(db,'annonces','principale'),{text:t.trim()});};
     window.removeNotice=async()=>{if(isAdmin&&confirm('Supprimer ce message ?'))await deleteDoc(doc(db,'annonces','principale'));};
     const noticeTimer=setInterval(()=>{if(!db)return;clearInterval(noticeTimer);onSnapshot(doc(db,'annonces','principale'),snap=>{const el=document.getElementById('adminMessage');el.classList.toggle('hidden',!snap.exists());document.getElementById('messageText').textContent=snap.exists()?snap.data().text:'';},()=>{});},500);
@@ -1069,6 +1117,7 @@
         auteur: document.getElementById('repAuteur').value.trim() || (isAdmin ? 'Admin 974' : 'Automobiliste 974'),
         confirmations: 1,
         ...reportPosition,
+        sourceInfo: document.getElementById("reportSource").value,
         resolveVotes: 0,
         createdAt: serverTimestamp()
       };
@@ -1080,7 +1129,7 @@
         if (!isAdmin) {
           localStorage.setItem('irr_last_post_ts', String(Date.now()));
         }
-        document.getElementById('reportForm').reset(); reportPosition={};
+        document.getElementById('reportForm').reset(); clearReportPosition();
         window.closeReportModal();
         showToast("Signalement publié en direct !");
       } catch (err) {
