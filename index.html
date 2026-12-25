@@ -504,7 +504,7 @@
 
   <!-- Modale : Ajouter ou modifier un travail (Admin uniquement) -->
   <div id="workModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="workModalTitle" class="text-lg font-black text-sky-950">Ajouter un chantier / travail</h3>
         <button onclick="closeWorkModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
@@ -545,6 +545,23 @@
           <textarea id="workDesc" rows="3" required maxlength="260" placeholder="Ex: Réfection chaussée et basculement de circulation sur une voie." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
         </div>
 
+        <fieldset class="border border-slate-200 rounded-xl p-3 space-y-2">
+          <legend class="text-xs font-bold text-slate-700 uppercase px-1">📍 Localisation sur la carte (facultative)</legend>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openWorkLocationMap()" class="text-sm bg-slate-100 rounded-lg px-3 py-2">🗺️ Placer le point</button>
+            <button type="button" onclick="locateWork()" class="text-sm bg-slate-100 rounded-lg px-3 py-2">📡 Ma position GPS</button>
+          </div>
+          <div id="workLocationMap" class="hidden rounded-xl" style="height:230px"></div>
+          <div class="flex gap-2">
+            <input id="workPlaceSearch" type="search" placeholder="Commune ou route à La Réunion" class="min-w-0 flex-1 border rounded-lg px-2 py-2 text-sm" />
+            <button type="button" onclick="searchWorkPlace()" class="bg-slate-100 rounded-lg px-3 py-2 text-sm">Rechercher</button>
+          </div>
+          <p class="text-xs text-slate-500">La recherche est envoyée à OpenStreetMap (Nominatim).</p>
+          <div id="workPlaceResults" class="space-y-1"></div>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="workApprox" /> Position approximative</label>
+          <p id="workPositionStatus" role="status" class="text-xs text-slate-600">Aucune position : le chantier restera uniquement dans la liste.</p>
+          <button type="button" onclick="clearWorkPosition()" class="text-xs text-rose-700">Retirer la position</button>
+        </fieldset>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeWorkModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
           <button type="submit" id="submitWorkBtn" class="bg-sky-950 hover:bg-sky-900 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer">Publier le chantier</button>
@@ -798,7 +815,22 @@
     window.adminConfirm=async id=>{if(!isAdmin)return; await updateDoc(doc(db,"signalements",id),{lastConfirmedAt:serverTimestamp(),confirmations:increment(1)});showToast("Événement actualisé.");};
     window.editReport=async id=>{if(!isAdmin)return; const r=allReports.find(x=>x.id===id); if(!r)return; const axe=prompt("Lieu / axe",r.axe); if(axe===null)return; const description=prompt("Description",r.description); if(description===null)return; await updateDoc(doc(db,"signalements",id),{axe:axe.trim(),description:description.trim()});showToast("Événement modifié.");};
     let reportPosition={}; let map;
-    function drawMap(){if(!window.L)return; if(!map){map=L.map('map').setView([-21.115,55.536],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);window.markers=L.layerGroup().addTo(map);} window.markers.clearLayers();allReports.filter(r=>!isReportExpired(r)&&Number.isFinite(r.lat)&&Number.isFinite(r.lng)).forEach(r=>L.circleMarker([r.lat,r.lng],{radius:9,color:({'Accident':'#dc2626','Bouchon / Ralentissement':'#ea580c','Travaux / Route barrée':'#ca8a04','Véhicule en panne':'#2563eb','Danger':'#9333ea'}[r.type]||'#475569'),fillOpacity:.85}).addTo(window.markers).bindPopup('<strong>'+escapeHtml(r.type)+'</strong><p>'+escapeHtml(r.axe)+'</p><p>'+escapeHtml(r.description)+'</p><p>'+ (r.positionApprox ? 'Localisation approximative' : 'Position renseignée') +'</p>'));}
+    function drawMap(){
+      if(!window.L || !document.getElementById('map')) return;
+      if(!map){
+        map=L.map('map').setView([-21.115,55.536],10);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);
+        window.markers=L.layerGroup().addTo(map);
+      }
+      window.markers.clearLayers();
+      allReports.filter(r=>!isReportExpired(r)&&Number.isFinite(r.lat)&&Number.isFinite(r.lng)).forEach(r=>L.circleMarker([r.lat,r.lng],{radius:9,color:({'Accident':'#dc2626','Bouchon / Ralentissement':'#ea580c','Travaux / Route barrée':'#ca8a04','Véhicule en panne':'#2563eb','Danger':'#9333ea'}[r.type]||'#475569'),fillOpacity:.85}).addTo(window.markers).bindPopup('<strong>'+escapeHtml(r.type)+'</strong><p>'+escapeHtml(r.axe)+'</p><p>'+escapeHtml(r.description)+'</p><p>'+(r.positionApprox?'Localisation approximative':'Position renseignée')+'</p>'));
+      allWorks.filter(w=>!isWorkExpired(w)&&Number.isFinite(w.lat)&&Number.isFinite(w.lng)).forEach(w=>{
+        const pin=L.divIcon({className:'admin-work-map-icon',html:'<span style="display:block;font-size:25px;line-height:32px;text-align:center;filter:drop-shadow(0 1px 2px #333)">🚧</span>',iconSize:[32,32],iconAnchor:[16,16]});
+        const marker=L.marker([w.lat,w.lng],{icon:pin}).addTo(window.markers);
+        marker.bindPopup('<strong>🚧 Travaux – '+escapeHtml(w.axe)+'</strong><p>'+escapeHtml(w.description)+'</p><p>🕒 '+escapeHtml(w.periode)+'</p><p>Fin : '+escapeHtml(formatEndDate(w))+'</p><p>✓ Publié par l’administration</p><p>'+(w.positionApprox?'Localisation approximative':'Position renseignée')+'</p>');
+      });
+    }
+
 
     let pickerMap, pickerMarker, searchAbort;
     function positionStatus(t){document.getElementById('positionStatus').textContent=t;}
@@ -996,10 +1028,10 @@
     async function loadWorks(notify = false) {
       if (!db) return;
       try {
-        const qWorks = query(collection(db, "travaux"), orderBy("createdAt", "desc"), limit(20));
+        const qWorks = query(collection(db, "travaux"), orderBy("createdAt", "desc"));
         const snapshot = await getDocs(qWorks);
         allWorks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderWorks();
+        renderWorks(); drawMap();
         if (notify) showToast("Liste des travaux actualisée.");
       } catch (err) {
         document.getElementById('configWarningText').textContent = "Erreur Firestore : " + err.message;
@@ -1007,11 +1039,22 @@
       }
     }
 
+    if(db){
+      const liveWorksQuery=query(collection(db,"travaux"),orderBy("createdAt","desc"));
+      onSnapshot(liveWorksQuery,snapshot=>{
+        allWorks=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+        renderWorks();drawMap();
+      },err=>{
+        document.getElementById('configWarningText').textContent="Erreur Firestore (travaux) : "+err.message;
+        document.getElementById('configWarning').classList.remove('hidden');
+      });
+    }
     window.refreshWorksManual = () => loadWorks(true);
 
     setInterval(() => {
       if (allReports.length) renderReports();
       if (allWorks.some(w => getWorkEndMs(w) !== null)) renderWorks();
+      drawMap();
     }, 30000);
 
     window.setReportFilter = (secteur) => {
@@ -1058,12 +1101,67 @@
     };
     window.closeReportModal = () => document.getElementById('reportModal').classList.add('hidden');
 
+    let workPosition={}, workPickerMap=null, workPickerMarker=null, workSearchAbort=null, workSession=0;
+    const workStatus=t=>document.getElementById('workPositionStatus').textContent=t;
+    function setWorkPosition(lat,lng,method,approx=false){
+      if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -21.5||lat > -20.8||lng < 55.1||lng > 56.0){workStatus('Position invalide ou hors de La Réunion.');return false;}
+      workPosition={lat,lng,positionMethod:method,positionApprox:approx};
+      document.getElementById('workApprox').checked=approx;
+      workStatus((approx?'Position approximative':'Position choisie')+' : '+lat.toFixed(5)+', '+lng.toFixed(5));
+      if(workPickerMap){
+        if(workPickerMarker)workPickerMarker.remove();
+        workPickerMarker=L.marker([lat,lng]).addTo(workPickerMap);
+        workPickerMap.setView([lat,lng],method==='gps'?15:Math.max(workPickerMap.getZoom(),13));
+      }
+      return true;
+    }
+    window.clearWorkPosition=()=>{
+      workPosition={};document.getElementById('workApprox').checked=false;
+      workStatus('Aucune position : le chantier restera uniquement dans la liste.');
+      if(workPickerMarker){workPickerMarker.remove();workPickerMarker=null;}
+    };
+    window.openWorkLocationMap=()=>{
+      const el=document.getElementById('workLocationMap');el.classList.remove('hidden');
+      if(!window.L){workStatus('Carte indisponible. Réessayez plus tard.');return;}
+      if(!workPickerMap){
+        workPickerMap=L.map(el).setView([-21.115,55.536],10);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(workPickerMap);
+        workPickerMap.on('click',e=>setWorkPosition(e.latlng.lat,e.latlng.lng,'carte',false));
+      }
+      setTimeout(()=>{if(workPickerMap)workPickerMap.invalidateSize();},150);
+      if(Number.isFinite(workPosition.lat))setWorkPosition(workPosition.lat,workPosition.lng,workPosition.positionMethod,workPosition.positionApprox);
+    };
+    window.locateWork=()=>{
+      if(!navigator.geolocation){workStatus('GPS non disponible.');return;}
+      const session=workSession;workStatus('Recherche de votre position…');
+      navigator.geolocation.getCurrentPosition(p=>{if(session!==workSession)return;openWorkLocationMap();setWorkPosition(p.coords.latitude,p.coords.longitude,'gps',false);},()=>{if(session===workSession)workStatus('GPS refusé ou indisponible. Utilisez la carte ou la recherche.');},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+    };
+    document.getElementById('workApprox').addEventListener('change',e=>{if(Number.isFinite(workPosition.lat)){workPosition.positionApprox=e.target.checked;workStatus(e.target.checked?'Position approximative.':'Position choisie.');}});
+    window.searchWorkPlace=async()=>{
+      const q=document.getElementById('workPlaceSearch').value.trim(), results=document.getElementById('workPlaceResults');
+      results.replaceChildren();if(q.length<2){workStatus('Saisissez au moins deux caractères.');return;}
+      if(workSearchAbort)workSearchAbort.abort();const controller=new AbortController();workSearchAbort=controller;const session=workSession;workStatus('Recherche en cours…');
+      try{
+        const u=new URL('https://nominatim.openstreetmap.org/search');
+        u.search=new URLSearchParams({q:q+', La Réunion, France',format:'jsonv2',limit:'5',countrycodes:'fr',viewbox:'55.1,-20.8,56.0,-21.5',bounded:'1'});
+        const res=await fetch(u,{signal:controller.signal,headers:{'Accept-Language':'fr'}});
+        if(!res.ok)throw Error('Recherche indisponible');
+        const data=await res.json();if(workSearchAbort!==controller||session!==workSession)return;
+        if(!data.length){workStatus('Aucun lieu trouvé. Essayez un autre nom ou placez le point sur la carte.');return;}
+        data.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='block w-full text-left text-sm bg-slate-100 rounded-lg p-2';b.textContent=item.display_name;b.onclick=()=>{openWorkLocationMap();if(setWorkPosition(Number(item.lat),Number(item.lon),'recherche',true))results.replaceChildren();};results.appendChild(b);});
+        workStatus('Choisissez un résultat. La position issue de la recherche est approximative.');
+      }catch(err){if(err.name!=='AbortError'&&session===workSession)workStatus('Recherche indisponible. Réessayez ou utilisez la carte.');}
+    };
+
     window.openWorkModal = (workId = null) => {
       if (!isAdmin) return;
       const form = document.getElementById('workForm');
       const idInput = document.getElementById('workIdInput');
       const titleEl = document.getElementById('workModalTitle');
       const submitBtn = document.getElementById('submitWorkBtn');
+      workSession++; if(workSearchAbort)workSearchAbort.abort(); clearWorkPosition();
+      document.getElementById('workLocationMap').classList.add('hidden');
+      document.getElementById('workPlaceSearch').value=''; document.getElementById('workPlaceResults').replaceChildren();
 
       if (workId) {
         const work = allWorks.find(w => w.id === workId);
@@ -1074,6 +1172,7 @@
         document.getElementById('workPeriode').value = work.periode || '';
         document.getElementById('workEndAt').value = toDateTimeLocalValue(getWorkEndMs(work));
         document.getElementById('workDesc').value = work.description || '';
+        if(Number.isFinite(work.lat)&&Number.isFinite(work.lng)){openWorkLocationMap();setWorkPosition(work.lat,work.lng,work.positionMethod||'carte',!!work.positionApprox);}
         titleEl.textContent = 'Modifier le chantier / travail';
         submitBtn.textContent = 'Enregistrer les modifications';
       } else {
@@ -1087,6 +1186,7 @@
     };
     window.closeWorkModal = () => {
       document.getElementById('workModal').classList.add('hidden');
+      workSession++; if(workSearchAbort)workSearchAbort.abort();
       document.getElementById('workIdInput').value = '';
     };
 
@@ -1164,7 +1264,11 @@
         axe: document.getElementById('workAxe').value.trim(),
         periode: document.getElementById('workPeriode').value.trim(),
         endAt: endMs,
-        description: document.getElementById('workDesc').value.trim()
+        description: document.getElementById('workDesc').value.trim(),
+        lat: Number.isFinite(workPosition.lat) ? workPosition.lat : null,
+        lng: Number.isFinite(workPosition.lng) ? workPosition.lng : null,
+        positionMethod: workPosition.positionMethod || null,
+        positionApprox: !!workPosition.positionApprox
       };
 
       try {
