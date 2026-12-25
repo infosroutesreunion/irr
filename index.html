@@ -29,6 +29,13 @@
       --line: #e2e8ef;
     }
     * { box-sizing: border-box; }
+    /* Leaflet ne doit jamais recouvrir les fenêtres de saisie. */
+    #map { position: relative; z-index: 0; isolation: isolate; }
+    #reportModal, #workModal { z-index: 3000; }
+    #toastBanner { z-index: 4000; }
+    #reportLocationMap { position: relative; z-index: 0; isolation: isolate; overflow: hidden; }
+    #reportModal > div, #workModal > div { position: relative; isolation: isolate; overscroll-behavior: contain; }
+
     body {
       font-family: 'Inter', sans-serif;
       background: var(--paper);
@@ -850,7 +857,6 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     };
 
-    window.shareFacebook=id=>{const r=allReports.find(x=>x.id===id);if(!r)return;const url=location.origin+location.pathname+'#event-'+id;window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(r.type+' - '+r.axe+' '+r.description),'_blank','noopener,noreferrer');};
     function renderReports() {
       const list = document.getElementById('reportsList');
       const votedMap = getVotedMap();
@@ -909,7 +915,7 @@
                 </button>
                 <button onclick="window.shareReport('${rep.id}')" title="Partager ce signalement" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-2.5 py-2 rounded-xl transition cursor-pointer">
                   📤 Partager
-                </button><button onclick="window.shareFacebook('${rep.id}')" class="text-blue-700 text-xs">Facebook</button>
+                </button>
               </div>
 
               ${isAdmin ? `
