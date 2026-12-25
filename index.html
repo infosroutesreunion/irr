@@ -314,7 +314,7 @@
     </div>
 
     <!-- Section 1 : Signalements -->
-    <section id="signalements"><div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4"><strong>📢 Information trafic</strong><p id="messageText"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
+    <section id="signalements"><div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4"><p id="messageText"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
       <div class="space-y-3 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center justify-between gap-3">
@@ -374,7 +374,7 @@
             ↻
           </button>
           <button id="addWorkBtn" onclick="openWorkModal()" class="hidden bg-sky-950 hover:bg-sky-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow cursor-pointer">
-            + Ajouter un travail
+            + Ajouter des travaux
           </button>
         </div>
 
@@ -421,10 +421,7 @@
     </div>
   </footer>
 
-  <!-- Bouton flottant mobile -->
-  <button onclick="openReportModal()" class="sm:hidden fixed bottom-5 right-5 z-40 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-black px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-2 border-2 border-sky-950">
-    <span class="text-lg">+</span> Signaler un incident
-  </button>
+
 
   <!-- Modale : Nouveau Signalement -->
   <div id="reportModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -479,7 +476,7 @@
           <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="approxPosition"/> Position approximative (par exemple, centre de la commune)</label>
           <button type="button" onclick="clearReportPosition()" class="text-sm underline">Retirer la position</button>
         </section>
-        <div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="reportSource">Comment avez-vous obtenu l'information ?</label><select id="reportSource" class="w-full rounded-xl border p-2"><option value="non_precise">Non précisé</option><option value="sur_place">Je suis sur place</option><option value="communaute">Information transmise par un membre</option><option value="autre">Information entendue ou consultée</option></select></div>
+
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Précisions (sens, voie bloquée...)</label>
           <textarea id="repDesc" rows="3" required maxlength="280" placeholder="Ex: Voie de droite neutralisée juste avant la sortie Grande Chaloupe sens Nord -> Ouest." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
@@ -949,7 +946,7 @@
         list.innerHTML = `
           <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 shadow-sm md:col-span-2">
             <p class="text-sky-950 font-bold text-sm">Aucun chantier signalé dans ce secteur.</p>
-            <p class="text-slate-400 text-xs mt-1">${isAdmin ? 'Cliquez sur "+ Ajouter un travail" pour publier un chantier.' : 'Consultez les autres secteurs ou revenez vérifier avant votre départ.'}</p>
+            <p class="text-slate-400 text-xs mt-1">${isAdmin ? 'Cliquez sur "+ Ajouter des travaux" pour publier un chantier.' : 'Consultez les autres secteurs ou revenez vérifier avant votre départ.'}</p>
           </div>
         `;
         return;
@@ -1117,7 +1114,7 @@
         auteur: document.getElementById('repAuteur').value.trim() || (isAdmin ? 'Admin 974' : 'Automobiliste 974'),
         confirmations: 1,
         ...reportPosition,
-        sourceInfo: document.getElementById("reportSource").value,
+        sourceInfo: "non_precise",
         resolveVotes: 0,
         createdAt: serverTimestamp()
       };
