@@ -29,6 +29,13 @@
       --line: #e2e8ef;
     }
     * { box-sizing: border-box; }
+    /* Leaflet ne doit jamais recouvrir les fenêtres de saisie. */
+    #map { position: relative; z-index: 0; isolation: isolate; }
+    #reportModal, #workModal { z-index: 3000; }
+    #toastBanner { z-index: 4000; }
+    #reportLocationMap { position: relative; z-index: 0; isolation: isolate; overflow: hidden; }
+    #reportModal > div, #workModal > div { position: relative; isolation: isolate; overscroll-behavior: contain; }
+
     body {
       font-family: 'Inter', sans-serif;
       background: var(--paper);
@@ -243,7 +250,15 @@
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   </style>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style id="v5">
+.v5-marker{background:none;border:0}.v5-pin{width:38px;height:38px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);border:3px solid white;box-shadow:0 3px 7px #0007;display:grid;place-items:center;color:white;font-size:21px}
+.v5-pin::first-line{line-height:1}.v5-pin{line-height:32px;text-align:center}
+.v5-pin span{transform:rotate(45deg);display:block;line-height:32px}.v5-pin.approx{border-style:dashed}
+.v5-detail{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.v5-detail span{background:#e2e8f0;color:#17344d;padding:4px 8px;border-radius:8px;font-size:12px}
+.v5-form{border:1px solid #cbd5e1;border-radius:12px;padding:12px;background:#f8fafc}.v5-form legend{font-weight:800;font-size:13px}.v5-form label{display:block;font-size:13px;margin:8px 0}.v5-form input[type=text],.v5-form input:not([type]){display:block;width:100%;border:1px solid #cbd5e1;padding:8px;border-radius:8px}
+</style>
+</head>
 <body class="bg-gradient-to-b from-sky-50/70 via-slate-50 to-emerald-50/30 text-slate-900 min-h-screen pb-24">
 
   <!-- Toast de confirmation visuelle -->
@@ -314,7 +329,7 @@
     </div>
 
     <!-- Section 1 : Signalements -->
-    <section id="signalements"><div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4"><strong>📢 Information trafic</strong><p id="messageText"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
+    <section id="signalements"><div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4"><p id="messageText"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
       <div class="space-y-3 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center justify-between gap-3">
@@ -342,16 +357,7 @@
 
         <!-- Filtre rapide par type d'événement -->
         <div class="flex flex-wrap gap-1.5" id="reportTypeFilters">
-          <button onclick="setTypeFilter('Tous')" data-type-filter="Tous" class="type-filter-btn bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full cursor-pointer shadow-sm">Tous types</button>
-          <button onclick="setTypeFilter('Bouchon / Ralentissement')" data-type-filter="Bouchon / Ralentissement" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🚗 Bouchon</button>
-          <button onclick="setTypeFilter('Accident')" data-type-filter="Accident" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">💥 Accident</button>
-          <button onclick="setTypeFilter('Travaux / Route barrée')" data-type-filter="Travaux / Route barrée" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🚧 Travaux</button>
-          <button onclick="setTypeFilter('Éboulis / Chaussée dégradée')" data-type-filter="Éboulis / Chaussée dégradée" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🪨 Éboulis</button>
-          <button onclick="setTypeFilter('Radier submergé / Inondation')" data-type-filter="Radier submergé / Inondation" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🌊 Radier</button>
-          <button onclick="setTypeFilter('Véhicule en panne')" data-type-filter="Véhicule en panne" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🛠️ Panne</button>
-          <button onclick="setTypeFilter('Danger')" data-type-filter="Danger" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">⚠️ Danger</button>
-          <button onclick="setTypeFilter('Fortes pluies / Brouillard / Vents forts')" data-type-filter="Fortes pluies / Brouillard / Vents forts" class="type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer">🌧️ Météo</button>
-        </div>
+<button onclick="setTypeFilter('Tous')" data-type-filter="Tous" class="type-filter-btn bg-amber-400 px-3 py-1 rounded-full">Tous types</button><button onclick="setTypeFilter('Bouchon / Ralentissement')" data-type-filter="Bouchon / Ralentissement" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🚗 Bouchon / Ralentissement</button><button onclick="setTypeFilter('Accident')" data-type-filter="Accident" class="type-filter-btn bg-white border px-3 py-1 rounded-full">💥 Accident</button><button onclick="setTypeFilter('Travaux')" data-type-filter="Travaux" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🚧 Travaux</button><button onclick="setTypeFilter('Route fermée')" data-type-filter="Route fermée" class="type-filter-btn bg-white border px-3 py-1 rounded-full">⛔ Route fermée</button><button onclick="setTypeFilter('Éboulis / Chute de pierres')" data-type-filter="Éboulis / Chute de pierres" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🪨 Éboulis / Chute de pierres</button><button onclick="setTypeFilter('Radier / Inondation')" data-type-filter="Radier / Inondation" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🌊 Radier / Inondation</button><button onclick="setTypeFilter('Véhicule en panne')" data-type-filter="Véhicule en panne" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🚙 Véhicule en panne</button><button onclick="setTypeFilter('Danger / Obstacle')" data-type-filter="Danger / Obstacle" class="type-filter-btn bg-white border px-3 py-1 rounded-full">⚠️ Danger / Obstacle</button><button onclick="setTypeFilter('Conditions météo')" data-type-filter="Conditions météo" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🌧️ Conditions météo</button></div>
       </div>
 
       <div id="reportsList" class="space-y-3">
@@ -374,7 +380,7 @@
             ↻
           </button>
           <button id="addWorkBtn" onclick="openWorkModal()" class="hidden bg-sky-950 hover:bg-sky-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow cursor-pointer">
-            + Ajouter un travail
+            + Ajouter des travaux
           </button>
         </div>
 
@@ -421,10 +427,7 @@
     </div>
   </footer>
 
-  <!-- Bouton flottant mobile -->
-  <button onclick="openReportModal()" class="sm:hidden fixed bottom-5 right-5 z-40 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-black px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-2 border-2 border-sky-950">
-    <span class="text-lg">+</span> Signaler un incident
-  </button>
+
 
   <!-- Modale : Nouveau Signalement -->
   <div id="reportModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -438,17 +441,19 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Type d'événement</label>
           <select id="repType" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
-            <option value="Bouchon / Ralentissement">🚗 Bouchon / Ralentissement</option>
-            <option value="Accident">💥 Accident</option>
-            <option value="Travaux / Route barrée">🚧 Travaux / Route barrée</option>
-            <option value="Éboulis / Chaussée dégradée">🪨 Éboulis / Chute de pierres</option>
-            <option value="Radier submergé / Inondation">🌊 Radier submergé / Inondation</option>
-            <option value="Véhicule en panne">🛠️ Véhicule en panne</option>
-            <option value="Danger">⚠️ Danger</option>
-            <option value="Fortes pluies / Brouillard / Vents forts">🌧️ Fortes pluies / Brouillard / Vents forts</option>
-          </select>
+<option value="Bouchon / Ralentissement">🚗 Bouchon / Ralentissement</option>
+<option value="Accident">💥 Accident</option>
+<option value="Travaux">🚧 Travaux</option>
+<option value="Route fermée">⛔ Route fermée</option>
+<option value="Éboulis / Chute de pierres">🪨 Éboulis / Chute de pierres</option>
+<option value="Radier / Inondation">🌊 Radier / Inondation</option>
+<option value="Véhicule en panne">🚙 Véhicule en panne</option>
+<option value="Danger / Obstacle">⚠️ Danger / Obstacle</option>
+<option value="Conditions météo">🌧️ Conditions météo</option>
+</select>
         </div>
 
+<fieldset id="dynamicDetails" class="v5-form"></fieldset>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Secteur</label>
@@ -479,7 +484,7 @@
           <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="approxPosition"/> Position approximative (par exemple, centre de la commune)</label>
           <button type="button" onclick="clearReportPosition()" class="text-sm underline">Retirer la position</button>
         </section>
-        <div><label class="block text-xs font-bold text-slate-700 uppercase mb-1" for="reportSource">Comment avez-vous obtenu l'information ?</label><select id="reportSource" class="w-full rounded-xl border p-2"><option value="non_precise">Non précisé</option><option value="sur_place">Je suis sur place</option><option value="communaute">Information transmise par un membre</option><option value="autre">Information entendue ou consultée</option></select></div>
+
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Précisions (sens, voie bloquée...)</label>
           <textarea id="repDesc" rows="3" required maxlength="280" placeholder="Ex: Voie de droite neutralisée juste avant la sortie Grande Chaloupe sens Nord -> Ouest." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
@@ -500,7 +505,7 @@
 
   <!-- Modale : Ajouter ou modifier un travail (Admin uniquement) -->
   <div id="workModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="workModalTitle" class="text-lg font-black text-sky-950">Ajouter un chantier / travail</h3>
         <button onclick="closeWorkModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
@@ -541,6 +546,23 @@
           <textarea id="workDesc" rows="3" required maxlength="260" placeholder="Ex: Réfection chaussée et basculement de circulation sur une voie." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
         </div>
 
+        <fieldset class="border border-slate-200 rounded-xl p-3 space-y-2">
+          <legend class="text-xs font-bold text-slate-700 uppercase px-1">📍 Localisation sur la carte (facultative)</legend>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openWorkLocationMap()" class="text-sm bg-slate-100 rounded-lg px-3 py-2">🗺️ Placer le point</button>
+            <button type="button" onclick="locateWork()" class="text-sm bg-slate-100 rounded-lg px-3 py-2">📡 Ma position GPS</button>
+          </div>
+          <div id="workLocationMap" class="hidden rounded-xl" style="height:230px"></div>
+          <div class="flex gap-2">
+            <input id="workPlaceSearch" type="search" placeholder="Commune ou route à La Réunion" class="min-w-0 flex-1 border rounded-lg px-2 py-2 text-sm" />
+            <button type="button" onclick="searchWorkPlace()" class="bg-slate-100 rounded-lg px-3 py-2 text-sm">Rechercher</button>
+          </div>
+          <p class="text-xs text-slate-500">La recherche est envoyée à OpenStreetMap (Nominatim).</p>
+          <div id="workPlaceResults" class="space-y-1"></div>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="workApprox" /> Position approximative</label>
+          <p id="workPositionStatus" role="status" class="text-xs text-slate-600">Aucune position : le chantier restera uniquement dans la liste.</p>
+          <button type="button" onclick="clearWorkPosition()" class="text-xs text-rose-700">Retirer la position</button>
+        </fieldset>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeWorkModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
           <button type="submit" id="submitWorkBtn" class="bg-sky-950 hover:bg-sky-900 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer">Publier le chantier</button>
@@ -570,16 +592,7 @@
       "Véhicule en panne": 1,
       "Danger": 1
     };
-    const ALLOWED_REPORT_TYPES = [
-      "Bouchon / Ralentissement",
-      "Accident",
-      "Travaux / Route barrée",
-      "Éboulis / Chaussée dégradée",
-      "Radier submergé / Inondation",
-      "Véhicule en panne",
-      "Danger",
-      "Fortes pluies / Brouillard / Vents forts"
-    ];
+    const ALLOWED_REPORT_TYPES = ["Bouchon / Ralentissement", "Accident", "Travaux", "Route fermée", "Éboulis / Chute de pierres", "Radier / Inondation", "Véhicule en panne", "Danger / Obstacle", "Conditions météo"];
     // =========================================================================
 
     const _k = ["AIzaSy", "ANfw_vN1dtzUlMcU4pbDxY3XE2R0Aiw00"].join("");
@@ -710,7 +723,7 @@
     }
 
     function isReportExpired(report) {
-      const ttlHours = REPORT_TTL_HOURS[report.type];
+      const ttlHours = REPORT_TTL_HOURS[canonical(report.type)];
       if (!ttlHours) return false;
       const createdMs = getTimestampMs(report.createdAt);
       if (!createdMs) return false;
@@ -794,7 +807,26 @@
     window.adminConfirm=async id=>{if(!isAdmin)return; await updateDoc(doc(db,"signalements",id),{lastConfirmedAt:serverTimestamp(),confirmations:increment(1)});showToast("Événement actualisé.");};
     window.editReport=async id=>{if(!isAdmin)return; const r=allReports.find(x=>x.id===id); if(!r)return; const axe=prompt("Lieu / axe",r.axe); if(axe===null)return; const description=prompt("Description",r.description); if(description===null)return; await updateDoc(doc(db,"signalements",id),{axe:axe.trim(),description:description.trim()});showToast("Événement modifié.");};
     let reportPosition={}; let map;
-    function drawMap(){if(!window.L)return; if(!map){map=L.map('map').setView([-21.115,55.536],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);window.markers=L.layerGroup().addTo(map);} window.markers.clearLayers();allReports.filter(r=>!isReportExpired(r)&&Number.isFinite(r.lat)&&Number.isFinite(r.lng)).forEach(r=>L.circleMarker([r.lat,r.lng],{radius:9,color:({'Accident':'#dc2626','Bouchon / Ralentissement':'#ea580c','Travaux / Route barrée':'#ca8a04','Véhicule en panne':'#2563eb','Danger':'#9333ea'}[r.type]||'#475569'),fillOpacity:.85}).addTo(window.markers).bindPopup('<strong>'+escapeHtml(r.type)+'</strong><p>'+escapeHtml(r.axe)+'</p><p>'+escapeHtml(r.description)+'</p><p>'+ (r.positionApprox ? 'Localisation approximative' : 'Position renseignée') +'</p>'));}
+    function drawMap(){
+      if(!window.L || !document.getElementById('map')) return;
+      if(!map){
+        map=L.map('map').setView([-21.115,55.536],10);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);
+        window.markers=L.layerGroup().addTo(map);
+      }
+      window.markers.clearLayers();
+      allReports.filter(r=>visibleReport(r)&&Number.isFinite(r.lat)&&Number.isFinite(r.lng)).forEach(r=>{
+        const m=L.marker([r.lat,r.lng],{icon:markerIcon(r)}).addTo(window.markers);
+        m._reportId=r.id;
+        m.bindPopup(popupReport(r));
+      });
+      allWorks.filter(w=>!isWorkExpired(w)&&(currentReportFilter==="Tous"||w.secteur===currentReportFilter)&&(currentTypeFilter==="Tous"||currentTypeFilter==="Travaux")&&Number.isFinite(w.lat)&&Number.isFinite(w.lng)).forEach(w=>{
+        const pin=markerIcon({type:'Travaux',positionApprox:w.positionApprox});
+        const marker=L.marker([w.lat,w.lng],{icon:pin}).addTo(window.markers);
+        marker.bindPopup('<strong>🚧 Travaux – '+escapeHtml(w.axe)+'</strong><p>'+escapeHtml(w.description)+'</p><p>🕒 '+escapeHtml(w.periode)+'</p><p>Fin : '+escapeHtml(formatEndDate(w))+'</p><p>✓ Publié par l’administration</p><p>'+(w.positionApprox?'Localisation approximative':'Position renseignée')+'</p>');
+      });
+    }
+
 
     let pickerMap, pickerMarker, searchAbort;
     function positionStatus(t){document.getElementById('positionStatus').textContent=t;}
@@ -853,16 +885,15 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     };
 
-    window.shareFacebook=id=>{const r=allReports.find(x=>x.id===id);if(!r)return;const url=location.origin+location.pathname+'#event-'+id;window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(url)+'&quote='+encodeURIComponent(r.type+' - '+r.axe+' '+r.description),'_blank','noopener,noreferrer');};
     function renderReports() {
       const list = document.getElementById('reportsList');
       const votedMap = getVotedMap();
-      const allowedReports = allReports.filter(r => ALLOWED_REPORT_TYPES.includes(r.type));
+      const allowedReports = allReports.filter(r => ALLOWED_REPORT_TYPES.includes(canonical(r.type)));
       const activeReports = isAdmin ? allowedReports : allowedReports.filter(r => !isReportExpired(r));
 
       const filtered = activeReports.filter(r => {
         const matchSector = currentReportFilter === 'Tous' || r.secteur === currentReportFilter;
-        const matchType = currentTypeFilter === 'Tous' || r.type === currentTypeFilter;
+        const matchType = currentTypeFilter === 'Tous' || sameType(r.type,currentTypeFilter);
         return matchSector && matchType;
       });
 
@@ -890,12 +921,12 @@
           <article id="event-${rep.id}" class="bg-white rounded-2xl p-4 sm:p-5 border ${expired ? 'border-rose-300 opacity-75' : 'border-slate-200/80'} shadow-sm hover:shadow-md transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-2">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="bg-sky-950 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${escapeHtml(rep.type)}</span>
+                <span class="bg-sky-950 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${escapeHtml(canonical(rep.type))}</span>
                 <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(rep.secteur)}</span>
                 <span class="font-extrabold text-sm text-sky-950">${escapeHtml(rep.axe)}</span>
                 ${expired && isAdmin ? `<span class="bg-rose-100 text-rose-700 text-[11px] font-bold px-2 py-0.5 rounded-full">Expiré (masqué aux visiteurs)</span>` : ''}
               </div>
-              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(rep.description)}</p><p class="text-xs">${freshness}</p>
+              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(rep.description)}</p>${detailsHTML(rep)}${Number.isFinite(rep.lat)&&Number.isFinite(rep.lng)?`<button onclick="showReportOnMap('${rep.id}')" class="text-sky-700 underline text-sm">📍 Voir sur la carte${rep.positionApprox?" (approximative)":""}</button>`:""}<p class="text-xs">${freshness}</p>
               <div class="text-xs text-slate-400 flex flex-wrap items-center gap-2 pt-0.5">
                 <span>Par <strong class="text-slate-600">${escapeHtml(rep.auteur || 'Automobiliste 974')}</strong></span>
                 <span>•</span>
@@ -912,7 +943,7 @@
                 </button>
                 <button onclick="window.shareReport('${rep.id}')" title="Partager ce signalement" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-2.5 py-2 rounded-xl transition cursor-pointer">
                   📤 Partager
-                </button><button onclick="window.shareFacebook('${rep.id}')" class="text-blue-700 text-xs">Facebook</button>
+                </button>
               </div>
 
               ${isAdmin ? `
@@ -949,7 +980,7 @@
         list.innerHTML = `
           <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 shadow-sm md:col-span-2">
             <p class="text-sky-950 font-bold text-sm">Aucun chantier signalé dans ce secteur.</p>
-            <p class="text-slate-400 text-xs mt-1">${isAdmin ? 'Cliquez sur "+ Ajouter un travail" pour publier un chantier.' : 'Consultez les autres secteurs ou revenez vérifier avant votre départ.'}</p>
+            <p class="text-slate-400 text-xs mt-1">${isAdmin ? 'Cliquez sur "+ Ajouter des travaux" pour publier un chantier.' : 'Consultez les autres secteurs ou revenez vérifier avant votre départ.'}</p>
           </div>
         `;
         return;
@@ -993,10 +1024,10 @@
     async function loadWorks(notify = false) {
       if (!db) return;
       try {
-        const qWorks = query(collection(db, "travaux"), orderBy("createdAt", "desc"), limit(20));
+        const qWorks = query(collection(db, "travaux"), orderBy("createdAt", "desc"));
         const snapshot = await getDocs(qWorks);
         allWorks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderWorks();
+        renderWorks(); drawMap();
         if (notify) showToast("Liste des travaux actualisée.");
       } catch (err) {
         document.getElementById('configWarningText').textContent = "Erreur Firestore : " + err.message;
@@ -1004,11 +1035,22 @@
       }
     }
 
+    if(db){
+      const liveWorksQuery=query(collection(db,"travaux"),orderBy("createdAt","desc"));
+      onSnapshot(liveWorksQuery,snapshot=>{
+        allWorks=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+        renderWorks();drawMap();
+      },err=>{
+        document.getElementById('configWarningText').textContent="Erreur Firestore (travaux) : "+err.message;
+        document.getElementById('configWarning').classList.remove('hidden');
+      });
+    }
     window.refreshWorksManual = () => loadWorks(true);
 
     setInterval(() => {
       if (allReports.length) renderReports();
       if (allWorks.some(w => getWorkEndMs(w) !== null)) renderWorks();
+      drawMap();
     }, 30000);
 
     window.setReportFilter = (secteur) => {
@@ -1018,7 +1060,7 @@
           ? 'report-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm'
           : 'report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer';
       });
-      renderReports();
+      renderReports(); drawMap();
     };
 
     window.setTypeFilter = (type) => {
@@ -1028,7 +1070,7 @@
           ? 'type-filter-btn bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full cursor-pointer shadow-sm'
           : 'type-filter-btn bg-white text-slate-700 hover:bg-amber-50 text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-200 cursor-pointer';
       });
-      renderReports();
+      renderReports(); drawMap();
     };
 
     window.setWorkFilter = (secteur) => {
@@ -1055,12 +1097,67 @@
     };
     window.closeReportModal = () => document.getElementById('reportModal').classList.add('hidden');
 
+    let workPosition={}, workPickerMap=null, workPickerMarker=null, workSearchAbort=null, workSession=0;
+    const workStatus=t=>document.getElementById('workPositionStatus').textContent=t;
+    function setWorkPosition(lat,lng,method,approx=false){
+      if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -21.5||lat > -20.8||lng < 55.1||lng > 56.0){workStatus('Position invalide ou hors de La Réunion.');return false;}
+      workPosition={lat,lng,positionMethod:method,positionApprox:approx};
+      document.getElementById('workApprox').checked=approx;
+      workStatus((approx?'Position approximative':'Position choisie')+' : '+lat.toFixed(5)+', '+lng.toFixed(5));
+      if(workPickerMap){
+        if(workPickerMarker)workPickerMarker.remove();
+        workPickerMarker=L.marker([lat,lng]).addTo(workPickerMap);
+        workPickerMap.setView([lat,lng],method==='gps'?15:Math.max(workPickerMap.getZoom(),13));
+      }
+      return true;
+    }
+    window.clearWorkPosition=()=>{
+      workPosition={};document.getElementById('workApprox').checked=false;
+      workStatus('Aucune position : le chantier restera uniquement dans la liste.');
+      if(workPickerMarker){workPickerMarker.remove();workPickerMarker=null;}
+    };
+    window.openWorkLocationMap=()=>{
+      const el=document.getElementById('workLocationMap');el.classList.remove('hidden');
+      if(!window.L){workStatus('Carte indisponible. Réessayez plus tard.');return;}
+      if(!workPickerMap){
+        workPickerMap=L.map(el).setView([-21.115,55.536],10);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(workPickerMap);
+        workPickerMap.on('click',e=>setWorkPosition(e.latlng.lat,e.latlng.lng,'carte',false));
+      }
+      setTimeout(()=>{if(workPickerMap)workPickerMap.invalidateSize();},150);
+      if(Number.isFinite(workPosition.lat))setWorkPosition(workPosition.lat,workPosition.lng,workPosition.positionMethod,workPosition.positionApprox);
+    };
+    window.locateWork=()=>{
+      if(!navigator.geolocation){workStatus('GPS non disponible.');return;}
+      const session=workSession;workStatus('Recherche de votre position…');
+      navigator.geolocation.getCurrentPosition(p=>{if(session!==workSession)return;openWorkLocationMap();setWorkPosition(p.coords.latitude,p.coords.longitude,'gps',false);},()=>{if(session===workSession)workStatus('GPS refusé ou indisponible. Utilisez la carte ou la recherche.');},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
+    };
+    document.getElementById('workApprox').addEventListener('change',e=>{if(Number.isFinite(workPosition.lat)){workPosition.positionApprox=e.target.checked;workStatus(e.target.checked?'Position approximative.':'Position choisie.');}});
+    window.searchWorkPlace=async()=>{
+      const q=document.getElementById('workPlaceSearch').value.trim(), results=document.getElementById('workPlaceResults');
+      results.replaceChildren();if(q.length<2){workStatus('Saisissez au moins deux caractères.');return;}
+      if(workSearchAbort)workSearchAbort.abort();const controller=new AbortController();workSearchAbort=controller;const session=workSession;workStatus('Recherche en cours…');
+      try{
+        const u=new URL('https://nominatim.openstreetmap.org/search');
+        u.search=new URLSearchParams({q:q+', La Réunion, France',format:'jsonv2',limit:'5',countrycodes:'fr',viewbox:'55.1,-20.8,56.0,-21.5',bounded:'1'});
+        const res=await fetch(u,{signal:controller.signal,headers:{'Accept-Language':'fr'}});
+        if(!res.ok)throw Error('Recherche indisponible');
+        const data=await res.json();if(workSearchAbort!==controller||session!==workSession)return;
+        if(!data.length){workStatus('Aucun lieu trouvé. Essayez un autre nom ou placez le point sur la carte.');return;}
+        data.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='block w-full text-left text-sm bg-slate-100 rounded-lg p-2';b.textContent=item.display_name;b.onclick=()=>{openWorkLocationMap();if(setWorkPosition(Number(item.lat),Number(item.lon),'recherche',true))results.replaceChildren();};results.appendChild(b);});
+        workStatus('Choisissez un résultat. La position issue de la recherche est approximative.');
+      }catch(err){if(err.name!=='AbortError'&&session===workSession)workStatus('Recherche indisponible. Réessayez ou utilisez la carte.');}
+    };
+
     window.openWorkModal = (workId = null) => {
       if (!isAdmin) return;
       const form = document.getElementById('workForm');
       const idInput = document.getElementById('workIdInput');
       const titleEl = document.getElementById('workModalTitle');
       const submitBtn = document.getElementById('submitWorkBtn');
+      workSession++; if(workSearchAbort)workSearchAbort.abort(); clearWorkPosition();
+      document.getElementById('workLocationMap').classList.add('hidden');
+      document.getElementById('workPlaceSearch').value=''; document.getElementById('workPlaceResults').replaceChildren();
 
       if (workId) {
         const work = allWorks.find(w => w.id === workId);
@@ -1071,6 +1168,7 @@
         document.getElementById('workPeriode').value = work.periode || '';
         document.getElementById('workEndAt').value = toDateTimeLocalValue(getWorkEndMs(work));
         document.getElementById('workDesc').value = work.description || '';
+        if(Number.isFinite(work.lat)&&Number.isFinite(work.lng)){openWorkLocationMap();setWorkPosition(work.lat,work.lng,work.positionMethod||'carte',!!work.positionApprox);}
         titleEl.textContent = 'Modifier le chantier / travail';
         submitBtn.textContent = 'Enregistrer les modifications';
       } else {
@@ -1084,9 +1182,44 @@
     };
     window.closeWorkModal = () => {
       document.getElementById('workModal').classList.add('hidden');
+      workSession++; if(workSearchAbort)workSearchAbort.abort();
       document.getElementById('workIdInput').value = '';
     };
 
+
+    const CATEGORIES={"Bouchon / Ralentissement": {"icon": "🚗", "color": "#ea580c", "choices": ["Circulation dense", "Circulation au ralenti", "Circulation à l’arrêt"], "extra": "Longueur estimée du bouchon"}, "Accident": {"icon": "💥", "color": "#dc2626", "choices": ["Une voie bloquée", "Plusieurs voies bloquées", "Route totalement bloquée", "Circulation alternée", "Secours sur place"], "extra": null}, "Travaux": {"icon": "🚧", "color": "#ca8a04", "choices": ["Travaux en cours", "Réduction de voies", "Circulation alternée", "Travaux avec déviation"], "extra": null}, "Route fermée": {"icon": "⛔", "color": "#991b1b", "choices": ["Fermeture totale", "Fermeture partielle", "Déviation en place"], "extra": "Motif de fermeture"}, "Éboulis / Chute de pierres": {"icon": "🪨", "color": "#92400e", "choices": ["Pierres sur la chaussée", "Chute de pierres en cours", "Route partiellement obstruée", "Route totalement obstruée"], "extra": null}, "Radier / Inondation": {"icon": "🌊", "color": "#0891b2", "choices": ["Eau sur la chaussée", "Radier submergé", "Passage difficile", "Passage impossible"], "extra": null}, "Véhicule en panne": {"icon": "🚙", "color": "#2563eb", "choices": ["Véhicule sur le bas-côté", "Véhicule sur la chaussée", "Voie partiellement bloquée", "Voie totalement bloquée"], "extra": null}, "Danger / Obstacle": {"icon": "⚠️", "color": "#9333ea", "choices": ["Objet sur la chaussée", "Animal sur la route", "Chaussée glissante", "Débris sur la route", "Autre danger"], "extra": null}, "Conditions météo": {"icon": "🌧️", "color": "#64748b", "choices": ["Forte pluie", "Brouillard", "Vent violent", "Visibilité réduite", "Orage"], "extra": null}};
+    const ALIASES={"Travaux / Route barrée": "Travaux", "Éboulis / Chaussée dégradée": "Éboulis / Chute de pierres", "Radier submergé / Inondation": "Radier / Inondation", "Danger": "Danger / Obstacle", "Fortes pluies / Brouillard / Vents forts": "Conditions météo"};
+    const canonical=t=>ALIASES[t]||t;
+    const sameType=(a,b)=>canonical(a)===canonical(b);
+    const visibleReport=r=>ALLOWED_REPORT_TYPES.includes(canonical(r.type))&&(isAdmin||!isReportExpired(r))&&(currentReportFilter==='Tous'||r.secteur===currentReportFilter)&&(currentTypeFilter==='Tous'||sameType(r.type,currentTypeFilter));
+    function detailsHTML(r){
+      const choices=Array.isArray(r.details)?r.details:[];
+      return '<div class="v5-detail">'+choices.map(x=>'<span>'+escapeHtml(x)+'</span>').join('')+(r.detailExtra?'<p>'+escapeHtml(r.detailExtra)+'</p>':'')+'</div>';
+    }
+    function markerIcon(r){
+      const c=CATEGORIES[canonical(r.type)]||{icon:'⚠️',color:'#64748b'};
+      return L.divIcon({className:'v5-marker',html:'<div style="background:'+c.color+'" class="v5-pin'+(r.positionApprox?' approx':'')+'">'+c.icon+'</div>',iconSize:[40,46],iconAnchor:[20,43],popupAnchor:[0,-40]});
+    }
+    function popupReport(r){
+      const c=CATEGORIES[canonical(r.type)]||{};
+      return '<strong>'+escapeHtml(canonical(r.type))+'</strong><p>'+escapeHtml(r.axe)+'</p><p>'+escapeHtml(r.description)+'</p>'+detailsHTML(r)+'<p>'+escapeHtml(r.secteur)+'</p><p>'+(r.positionApprox?'📍 Localisation approximative':'📍 Position renseignée')+'</p><p>'+escapeHtml(timeAgo(r.createdAt))+'</p>';
+    }
+    function updateDynamic(reset=true){
+      const c=CATEGORIES[document.getElementById('repType').value];
+      const box=document.getElementById('dynamicDetails');
+      box.innerHTML='<legend>'+c.icon+' '+escapeHtml(document.getElementById('repType').value)+' — Précisions facultatives</legend>'+c.choices.map((x,i)=>'<label><input type="checkbox" value="'+escapeHtml(x)+'"> '+escapeHtml(x)+'</label>').join('')+(c.extra?'<label>'+escapeHtml(c.extra)+'<input id="detailExtra" maxlength="100" placeholder="Précisez si possible"></label>':'');
+    }
+    document.getElementById('repType').addEventListener('change',updateDynamic);
+    updateDynamic();
+    function showReportOnMap(id){
+      const r=allReports.find(x=>x.id===id);
+      if(!r||!Number.isFinite(r.lat)||!Number.isFinite(r.lng))return;
+      document.getElementById('map').scrollIntoView({behavior:'smooth'});
+      map.setView([r.lat,r.lng],14);
+      const marker=window.markers.getLayers().find(m=>m._reportId===id);
+      if(marker)marker.openPopup();
+    }
+    window.showReportOnMap=showReportOnMap;
     window.submitReport = async (e) => {
       e.preventDefault();
 
@@ -1111,19 +1244,21 @@
 
       const newReport = {
         type: selectedType,
+        details: Array.from(document.querySelectorAll("#dynamicDetails input[type=checkbox]:checked"),x=>x.value),
+        detailExtra: document.getElementById("detailExtra")?.value.trim()||"",
         secteur: document.getElementById('repSecteur').value,
         axe: document.getElementById('repAxe').value.trim(),
         description: document.getElementById('repDesc').value.trim(),
         auteur: document.getElementById('repAuteur').value.trim() || (isAdmin ? 'Admin 974' : 'Automobiliste 974'),
         confirmations: 1,
         ...reportPosition,
-        sourceInfo: document.getElementById("reportSource").value,
+        sourceInfo: "non_precise",
         resolveVotes: 0,
         createdAt: serverTimestamp()
       };
 
       try {
-        const duplicate=allReports.find(r=>r.type===newReport.type && r.secteur===newReport.secteur && (r.axe||'').trim().toLowerCase()===newReport.axe.toLowerCase() && getTimestampMs(r.createdAt)>0 && Date.now()-getTimestampMs(r.createdAt)>=0 && Date.now()-getTimestampMs(r.createdAt)<900000);
+        const duplicate=allReports.find(r=>sameType(r.type,newReport.type) && r.secteur===newReport.secteur && r.axe.trim().toLowerCase()===newReport.axe.toLowerCase() && Date.now()-getTimestampMs(r.createdAt)<900000);
         if(duplicate && confirm("Un événement similaire a été publié il y a moins de 15 minutes. Cliquez sur OK pour confirmer qu'il est toujours là, ou Annuler pour publier un nouveau signalement.")){await updateDoc(doc(db,"signalements",duplicate.id),{confirmations:increment(1),lastConfirmedAt:serverTimestamp()}); window.closeReportModal(); showToast("Événement confirmé."); return;}
         await addDoc(collection(db, "signalements"), newReport);
         if (!isAdmin) {
@@ -1161,7 +1296,11 @@
         axe: document.getElementById('workAxe').value.trim(),
         periode: document.getElementById('workPeriode').value.trim(),
         endAt: endMs,
-        description: document.getElementById('workDesc').value.trim()
+        description: document.getElementById('workDesc').value.trim(),
+        lat: Number.isFinite(workPosition.lat) ? workPosition.lat : null,
+        lng: Number.isFinite(workPosition.lng) ? workPosition.lng : null,
+        positionMethod: workPosition.positionMethod || null,
+        positionApprox: !!workPosition.positionApprox
       };
 
       try {
