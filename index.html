@@ -293,8 +293,9 @@
         <span id="adminBadge" class="hidden admin-pill">ADMIN ACTIF</span>
       </div>
     </div>
-  <button id="adminNoticeBtn" class="hidden" onclick="window.setNotice()">📢 Ajouter un message en haut de page</button></header>
+  <button id="adminNoticeBtn" class="hidden" onclick="window.v6AlertEdit()">📢 Alerte générale</button></header>
 
+  <div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4" role="alert" style="margin:12px auto;max-width:1100px"><strong id="v6AlertTitle">⚠️ ALERTE GÉNÉRALE</strong><p id="messageText" style="white-space:pre-line;margin:8px 0"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div>
   <!-- Bandeau d'accueil -->
   <section class="welcome-hero">
     <div class="hero-pattern"></div>
@@ -335,7 +336,7 @@
     </div>
 
     <!-- Section 1 : Signalements -->
-    <section id="signalements"><h2 class="sr-only">Carte et informations routières</h2><div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4"><p id="messageText"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div><div class="home-overview" aria-label="Aperçu du trafic"><div><span>🚨 Signalements visibles</span><strong id="homeReportsCount">0</strong></div><div><span>🚧 Travaux en cours ou à venir</span><strong id="homeWorksCount">0</strong></div><p>📍 Consultez la carte et les secteurs pour préparer votre trajet.</p></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
+    <section id="signalements"><h2 class="sr-only">Carte et informations routières</h2><div class="home-overview" aria-label="Aperçu du trafic"><div><span>🚨 Signalements visibles</span><strong id="homeReportsCount">0</strong></div><div><span>🚧 Travaux en cours ou à venir</span><strong id="homeWorksCount">0</strong></div><p>📍 Consultez la carte et les secteurs pour préparer votre trajet.</p></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
       <div class="space-y-3 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center justify-between gap-3">
@@ -847,7 +848,7 @@
 
     window.setNotice=async()=>{if(!isAdmin)return;const t=prompt('Message à afficher en haut de page :');if(t!==null&&t.trim())await setDoc(doc(db,'annonces','principale'),{text:t.trim()});};
     window.removeNotice=async()=>{if(isAdmin&&confirm('Supprimer ce message ?'))await deleteDoc(doc(db,'annonces','principale'));};
-    const noticeTimer=setInterval(()=>{if(!db)return;clearInterval(noticeTimer);onSnapshot(doc(db,'annonces','principale'),snap=>{v6Notice=snap.exists()?snap.data():null;v6RenderNotice();},()=>{});},500);
+    const noticeTimer=setInterval(()=>{if(!db)return;clearInterval(noticeTimer);onSnapshot(doc(db,'annonces','principale'),snap=>{v6Notice=snap.exists()?snap.data():null;v6RenderNotice();},()=>{});},500); setInterval(()=>{if(typeof v6Notice!=="undefined")v6RenderNotice();},30000);
     window.shareReport = async (reportId) => {
       const rep = allReports.find(r => r.id === reportId);
       if (!rep) return;
@@ -1376,7 +1377,7 @@
     function v6Init(){
       document.getElementById('v6WorkFilter').addEventListener('change',e=>{v6WorkFilter=e.target.value;renderWorks();});
     }
-    function v6RenderNotice(){const el=document.getElementById('adminMessage'),n=v6Notice,now=Date.now();const visible=!!n&&!!n.text&&(!getTimestampMs(n.startAt)||getTimestampMs(n.startAt)<=now)&&(!getTimestampMs(n.endAt)||getTimestampMs(n.endAt)>now);el.classList.toggle('hidden',!visible);el.dataset.level=n?.level||'warning';document.getElementById('messageText').textContent=visible?n.text:'';}
+    function v6RenderNotice(){const el=document.getElementById('adminMessage'),n=v6Notice,now=Date.now();const visible=!!n&&!!n.text&&(!getTimestampMs(n.startAt)||getTimestampMs(n.startAt)<=now)&&(!getTimestampMs(n.endAt)||getTimestampMs(n.endAt)>now);el.classList.toggle('hidden',!visible);el.dataset.level=n?.level||'warning';document.getElementById('v6AlertTitle').textContent=({info:'ℹ️ INFORMATION',warning:'⚠️ VIGILANCE',danger:'🚨 ALERTE GÉNÉRALE',success:'✅ RETOUR À LA NORMALE'})[n?.level]||'⚠️ ALERTE GÉNÉRALE';document.getElementById('messageText').textContent=visible?n.text:'';}
     function v6Close(){const d=document.getElementById('v6dialog');if(v6Picker){v6Picker.remove();v6Picker=null;v6Pin=null;}if(d.open)d.close();}
     window.v6Close=v6Close;
     function v6Open(html){v6Close();const d=document.getElementById('v6dialog');d.innerHTML=html;d.showModal();return d;}
