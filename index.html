@@ -258,7 +258,9 @@
 .v5-detail{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.v5-detail span{background:#e2e8f0;color:#17344d;padding:4px 8px;border-radius:8px;font-size:12px}
 .v5-form{border:1px solid #cbd5e1;border-radius:12px;padding:12px;background:#f8fafc}.v5-form legend{font-weight:800;font-size:13px}.v5-form label{display:block;font-size:13px;margin:8px 0}.v5-form input[type=text],.v5-form input:not([type]){display:block;width:100%;border:1px solid #cbd5e1;padding:8px;border-radius:8px}
 </style>
-</head>
+<style>
+#v6tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.v6btn{border:1px solid #94a3b8;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;background:#f8fafc;color:#172554}#v6dialog{border:0;border-radius:18px;padding:22px;width:min(95vw,650px);max-height:90vh;overflow:auto;color:#10243a;background:white;z-index:5000}#v6dialog::backdrop{background:#0f172a99}#v6dialog label{display:block;margin:10px 0}#v6dialog input,#v6dialog select,#v6dialog textarea{display:block;width:100%;border:1px solid #94a3b8;border-radius:8px;padding:8px}#v6dialog menu{display:flex;flex-wrap:wrap;gap:8px;padding:0}#v6map{height:250px;margin:10px 0;border-radius:12px}#adminMessage[data-level=info]{background:#dbeafe;color:#1e3a8a}#adminMessage[data-level=warning]{background:#fef3c7;color:#78350f}#adminMessage[data-level=danger]{background:#fee2e2;color:#991b1b}#adminMessage[data-level=success]{background:#d1fae5;color:#065f46}html.v6-dark{color-scheme:dark;--paper:#0f172a;--ink:#e2e8f0;--muted:#cbd5e1;--line:#475569}html.v6-dark body,html.v6-dark .bg-white,html.v6-dark .bg-slate-50,html.v6-dark .bg-sky-50,html.v6-dark article{background:#1e293b!important;color:#e2e8f0!important;border-color:#475569!important}html.v6-dark [class*="text-slate-"],html.v6-dark [class*="text-sky-950"],html.v6-dark [class*="text-teal-800"]{color:#e2e8f0!important}html.v6-dark input,html.v6-dark textarea,html.v6-dark select,html.v6-dark #v6dialog{background:#273449!important;color:#f1f5f9!important}html.v6-dark .leaflet-popup-content-wrapper{background:#273449;color:white}
+</style></head>
 <body class="bg-gradient-to-b from-sky-50/70 via-slate-50 to-emerald-50/30 text-slate-900 min-h-screen pb-24">
 
   <!-- Toast de confirmation visuelle -->
@@ -329,7 +331,7 @@
     </div>
 
     <!-- Section 1 : Signalements -->
-    <section id="signalements"><div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4"><p id="messageText"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
+    <section id="signalements"><div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4"><p id="messageText"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div><div id="v6tools"><button type="button" class="v6btn" onclick="v6Theme()">🌙 Thème clair / sombre</button><button type="button" class="v6btn" onclick="v6Install()">📲 Installer l’application</button></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
       <div class="space-y-3 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center justify-between gap-3">
@@ -395,7 +397,7 @@
         </div>
       </div>
 
-      <div id="worksList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <label class="block mb-3 text-sm">État des travaux <select id="v6WorkFilter" class="v6btn"><option value="tous">Tous les états visibles</option><option value="en_cours">En cours</option><option value="planifie">Planifiés</option><option value="termine">Terminés (admin)</option></select></label><div id="worksList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm border border-slate-200/80 shadow-sm md:col-span-2">
           Chargement des travaux par secteur...
         </div>
@@ -511,7 +513,7 @@
         <button onclick="closeWorkModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
       </div>
 
-      <form id="workForm" onsubmit="submitWork(event)" class="space-y-4">
+      <form id="workForm" onsubmit="submitWork(event)" class="space-y-4"><label>Début prévu (facultatif)<input id="v6WorkStart" type="datetime-local"></label><label>État du chantier<select id="v6WorkStatus"><option value="planifie">Planifié</option><option value="en_cours" selected>En cours</option><option value="termine">Terminé</option></select></label>
         <input type="hidden" id="workIdInput" />
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -723,6 +725,7 @@
     }
 
     function isReportExpired(report) {
+      const customExpiry=getTimestampMs(report.expiresAt); if(customExpiry!==null)return Date.now()>=customExpiry;
       const ttlHours = REPORT_TTL_HOURS[canonical(report.type)];
       if (!ttlHours) return false;
       const createdMs = getTimestampMs(report.createdAt);
@@ -805,7 +808,7 @@
     }
 
     window.adminConfirm=async id=>{if(!isAdmin)return; await updateDoc(doc(db,"signalements",id),{lastConfirmedAt:serverTimestamp(),confirmations:increment(1)});showToast("Événement actualisé.");};
-    window.editReport=async id=>{if(!isAdmin)return; const r=allReports.find(x=>x.id===id); if(!r)return; const axe=prompt("Lieu / axe",r.axe); if(axe===null)return; const description=prompt("Description",r.description); if(description===null)return; await updateDoc(doc(db,"signalements",id),{axe:axe.trim(),description:description.trim()});showToast("Événement modifié.");};
+    window.editReport=id=>window.v6Edit(id);
     let reportPosition={}; let map;
     function drawMap(){
       if(!window.L || !document.getElementById('map')) return;
@@ -820,10 +823,10 @@
         m._reportId=r.id;
         m.bindPopup(popupReport(r));
       });
-      allWorks.filter(w=>!isWorkExpired(w)&&(currentReportFilter==="Tous"||w.secteur===currentReportFilter)&&(currentTypeFilter==="Tous"||currentTypeFilter==="Travaux")&&Number.isFinite(w.lat)&&Number.isFinite(w.lng)).forEach(w=>{
+      allWorks.filter(w=>v6WorkVisible(w)&&(currentReportFilter==="Tous"||w.secteur===currentReportFilter)&&(currentTypeFilter==="Tous"||currentTypeFilter==="Travaux")&&Number.isFinite(w.lat)&&Number.isFinite(w.lng)).forEach(w=>{
         const pin=markerIcon({type:'Travaux',positionApprox:w.positionApprox});
         const marker=L.marker([w.lat,w.lng],{icon:pin}).addTo(window.markers);
-        marker.bindPopup('<strong>🚧 Travaux – '+escapeHtml(w.axe)+'</strong><p>'+escapeHtml(w.description)+'</p><p>🕒 '+escapeHtml(w.periode)+'</p><p>Fin : '+escapeHtml(formatEndDate(w))+'</p><p>✓ Publié par l’administration</p><p>'+(w.positionApprox?'Localisation approximative':'Position renseignée')+'</p>');
+        marker.bindPopup('<strong>🚧 Travaux – '+escapeHtml(w.axe)+'</strong><p>'+escapeHtml(w.description)+'</p><p>'+escapeHtml(v6StatusLabel(v6WorkState(w)))+'</p><p>🕒 '+escapeHtml(w.periode)+'</p><p>Fin : '+escapeHtml(formatEndDate(w))+'</p><p>✓ Publié par l’administration</p><p>'+(w.positionApprox?'Localisation approximative':'Position renseignée')+'</p>');
       });
     }
 
@@ -863,7 +866,7 @@
 
     window.setNotice=async()=>{if(!isAdmin)return;const t=prompt('Message à afficher en haut de page :');if(t!==null&&t.trim())await setDoc(doc(db,'annonces','principale'),{text:t.trim()});};
     window.removeNotice=async()=>{if(isAdmin&&confirm('Supprimer ce message ?'))await deleteDoc(doc(db,'annonces','principale'));};
-    const noticeTimer=setInterval(()=>{if(!db)return;clearInterval(noticeTimer);onSnapshot(doc(db,'annonces','principale'),snap=>{const el=document.getElementById('adminMessage');el.classList.toggle('hidden',!snap.exists());document.getElementById('messageText').textContent=snap.exists()?snap.data().text:'';},()=>{});},500);
+    const noticeTimer=setInterval(()=>{if(!db)return;clearInterval(noticeTimer);onSnapshot(doc(db,'annonces','principale'),snap=>{v6Notice=snap.exists()?snap.data():null;v6RenderNotice();},()=>{});},500);
     window.shareReport = async (reportId) => {
       const rep = allReports.find(r => r.id === reportId);
       if (!rep) return;
@@ -964,15 +967,13 @@
     // Réévalue les expirations et l'âge affiché toutes les 30 secondes.
     setInterval(() => {
       if (allReports.length) renderReports(); drawMap();
-      if (allWorks.length) renderWorks();
+      if (allWorks.length) renderWorks(); v6RenderNotice();
     }, 30000);
 
     function renderWorks() {
       const list = document.getElementById('worksList');
-      const activeWorks = isAdmin ? allWorks : allWorks.filter(w => !isWorkExpired(w));
-      const filtered = currentWorkFilter === 'Tous'
-        ? activeWorks
-        : activeWorks.filter(w => w.secteur === currentWorkFilter);
+      const activeWorks = isAdmin ? allWorks : allWorks.filter(w => v6WorkVisible(w));
+      const filtered = activeWorks.filter(w=>(currentWorkFilter==='Tous'||w.secteur===currentWorkFilter)&&(v6WorkFilter==='tous'||v6WorkFilter===v6WorkState(w))); 
 
       document.getElementById('worksCount').textContent = filtered.length;
 
@@ -1011,7 +1012,7 @@
                 ` : ''}
               </div>
               <p class="text-xs font-semibold text-teal-800">🕒 ${escapeHtml(w.periode)}${endLabel ? ` • Fin : ${escapeHtml(endLabel)}` : ''}</p>
-              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(w.description)}</p>
+              <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(w.description)}</p><p class="text-xs font-bold">${escapeHtml(v6StatusLabel(v6WorkState(w)))}</p>
             </div>
             <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-100">
               Ajouté ${timeAgo(w.createdAt)}
@@ -1167,6 +1168,7 @@
         document.getElementById('workAxe').value = work.axe || '';
         document.getElementById('workPeriode').value = work.periode || '';
         document.getElementById('workEndAt').value = toDateTimeLocalValue(getWorkEndMs(work));
+        document.getElementById('v6WorkStart').value=toDateTimeLocalValue(getTimestampMs(work.startAt)); document.getElementById('v6WorkStatus').value=work.status||'en_cours';
         document.getElementById('workDesc').value = work.description || '';
         if(Number.isFinite(work.lat)&&Number.isFinite(work.lng)){openWorkLocationMap();setWorkPosition(work.lat,work.lng,work.positionMethod||'carte',!!work.positionApprox);}
         titleEl.textContent = 'Modifier le chantier / travail';
@@ -1202,7 +1204,7 @@
     }
     function popupReport(r){
       const c=CATEGORIES[canonical(r.type)]||{};
-      return '<strong>'+escapeHtml(canonical(r.type))+'</strong><p>'+escapeHtml(r.axe)+'</p><p>'+escapeHtml(r.description)+'</p>'+detailsHTML(r)+'<p>'+escapeHtml(r.secteur)+'</p><p>'+(r.positionApprox?'📍 Localisation approximative':'📍 Position renseignée')+'</p><p>'+escapeHtml(timeAgo(r.createdAt))+'</p>';
+      return '<strong>'+escapeHtml(canonical(r.type))+'</strong><p>'+escapeHtml(r.axe)+'</p><p>'+escapeHtml(r.description)+'</p>'+detailsHTML(r)+'<p>'+escapeHtml(r.secteur)+'</p><p>'+(r.positionApprox?'📍 Localisation approximative':'📍 Position renseignée')+'</p><p>'+escapeHtml(timeAgo(r.createdAt))+'</p>'+(isAdmin?'<button class="v6btn" onclick="v6Edit(&quot;'+escapeHtml(r.id)+'&quot;)">✏️ Modifier / déplacer / prolonger</button>':'');
     }
     function updateDynamic(reset=true){
       const c=CATEGORIES[document.getElementById('repType').value];
@@ -1281,6 +1283,7 @@
 
       const endInput = document.getElementById('workEndAt').value;
       const endMs = Date.parse(endInput);
+      const startInput=document.getElementById('v6WorkStart').value; if(startInput&&Date.parse(startInput)>=endMs){alert('Le début doit précéder la fin.');return;}
       if (!endInput || Number.isNaN(endMs)) {
         alert("Veuillez saisir une date et heure de fin valides.");
         return;
@@ -1296,6 +1299,7 @@
         axe: document.getElementById('workAxe').value.trim(),
         periode: document.getElementById('workPeriode').value.trim(),
         endAt: endMs,
+        startAt: startInput?Date.parse(startInput):null, status:document.getElementById('v6WorkStatus').value,
         description: document.getElementById('workDesc').value.trim(),
         lat: Number.isFinite(workPosition.lat) ? workPosition.lat : null,
         lng: Number.isFinite(workPosition.lng) ? workPosition.lng : null,
@@ -1381,7 +1385,39 @@
       }
     }
 
-    updateAdminUI();
+
+    let v6Notice=null,v6WorkFilter='tous',v6Picker=null,v6Pin=null,v6Draft=null,v6InstallEvent=null;
+    function v6WorkState(w){return isWorkExpired(w)?'termine':(w.status||'en_cours');}
+    function v6WorkVisible(w){return v6WorkState(w)==='en_cours'&&(!getTimestampMs(w.startAt)||getTimestampMs(w.startAt)<=Date.now());}
+    function v6StatusLabel(x){return {planifie:'Planifié',en_cours:'En cours',termine:'Terminé'}[x]||x;}
+    function v6Init(){
+      try{document.documentElement.classList.toggle('v6-dark',localStorage.getItem('irr_theme')==='dark');}catch(e){}
+      document.getElementById('v6WorkFilter').addEventListener('change',e=>{v6WorkFilter=e.target.value;renderWorks();});
+      window.addEventListener('beforeinstallprompt',e=>{v6InstallEvent=e;});
+      window.addEventListener('appinstalled',()=>{v6InstallEvent=null;showToast('Application installée.');});
+    }
+    window.v6Theme=()=>{const dark=document.documentElement.classList.toggle('v6-dark');try{localStorage.setItem('irr_theme',dark?'dark':'light');}catch(e){}};
+    window.v6Install=async()=>{if(v6InstallEvent){const e=v6InstallEvent;v6InstallEvent=null;try{await e.prompt();await e.userChoice;}catch(err){showToast('Installation indisponible.','error');}}else{alert('Android : utilisez « Installer l’application » ou « Ajouter à l’écran d’accueil » dans le menu du navigateur. Sur iPhone/iPad : Safari → Partager → Sur l’écran d’accueil. Sur ordinateur : recherchez l’icône d’installation dans la barre d’adresse.');}};
+    function v6RenderNotice(){const el=document.getElementById('adminMessage'),n=v6Notice,now=Date.now();const visible=!!n&&!!n.text&&(!getTimestampMs(n.startAt)||getTimestampMs(n.startAt)<=now)&&(!getTimestampMs(n.endAt)||getTimestampMs(n.endAt)>now);el.classList.toggle('hidden',!visible);el.dataset.level=n?.level||'warning';document.getElementById('messageText').textContent=visible?n.text:'';}
+    function v6Close(){const d=document.getElementById('v6dialog');if(v6Picker){v6Picker.remove();v6Picker=null;v6Pin=null;}if(d.open)d.close();}
+    window.v6Close=v6Close;
+    function v6Open(html){v6Close();const d=document.getElementById('v6dialog');d.innerHTML=html;d.showModal();return d;}
+    function v6Input(id,label,value='',type='text',extra=''){return '<label>'+escapeHtml(label)+'<input id="'+id+'" type="'+type+'" value="'+escapeHtml(value??'')+'" '+extra+'></label>';}
+    function v6Select(id,label,values,current){return '<label>'+escapeHtml(label)+'<select id="'+id+'">'+values.map(([v,t])=>'<option value="'+escapeHtml(v)+'"'+(v===current?' selected':'')+'>'+escapeHtml(t)+'</option>').join('')+'</select></label>';}
+    const v6Val=id=>document.getElementById(id).value;
+    window.v6AlertEdit=()=>{if(!isAdmin)return;const n=v6Notice||{};const d=v6Open('<form id="v6form"><h2>📢 Alerte générale</h2>'+v6Select('v6level','Niveau',[['info','🔵 Information'],['warning','🟠 Vigilance'],['danger','🔴 Alerte rouge'],['success','🟢 Retour à la normale']],n.level||'warning')+'<label>Message<textarea id="v6text" required maxlength="500">'+escapeHtml(n.text||'')+'</textarea></label>'+v6Input('v6start','Début (vide = immédiat)',toDateTimeLocalValue(getTimestampMs(n.startAt)),'datetime-local')+v6Input('v6end','Fin (vide = sans limite)',toDateTimeLocalValue(getTimestampMs(n.endAt)),'datetime-local')+'<menu><button class="v6btn">Publier</button><button type="button" class="v6btn" onclick="v6Close()">Annuler</button></menu></form>');d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const start=v6Val('v6start'),end=v6Val('v6end');if(start&&end&&Date.parse(start)>=Date.parse(end)){alert('La fin doit suivre le début.');return;}try{await setDoc(doc(db,'annonces','principale'),{text:v6Val('v6text').trim(),level:v6Val('v6level'),startAt:start?Date.parse(start):null,endAt:end?Date.parse(end):null});v6Close();showToast('Alerte enregistrée.');}catch(err){showToast(err.message,'error');}};};
+    window.v6Edit=id=>{if(!isAdmin)return;const r=allReports.find(x=>x.id===id);if(!r)return;v6Draft={lat:r.lat,lng:r.lng,positionApprox:!!r.positionApprox,positionMethod:r.positionMethod||'carte'};const type=canonical(r.type),c=CATEGORIES[type];if(!c)return;const expiry=getTimestampMs(r.expiresAt)||(getTimestampMs(r.createdAt)&&REPORT_TTL_HOURS[type]?getTimestampMs(r.createdAt)+REPORT_TTL_HOURS[type]*3600000:null);
+      const types=Object.keys(CATEGORIES).map(x=>[x,x]);const sectors=['Nord','Ouest','Sud','Est','Cirques & Plaines'].map(x=>[x,x]);
+      const d=v6Open('<form id="v6form"><h2>✏️ Modifier le signalement</h2>'+v6Select('v6type','Catégorie',types,type)+v6Select('v6sector','Secteur',sectors,r.secteur)+v6Input('v6axe','Route / commune',r.axe,'text','required maxlength="60"')+'<label>Description<textarea id="v6desc" required maxlength="280">'+escapeHtml(r.description)+'</textarea></label><fieldset id="v6details"></fieldset>'+v6Input('v6author','Pseudo',r.auteur||'','text','maxlength="60"')+v6Select('v6source','Source',[['non_precise','Non précisée'],['sur_place','Sur place'],['transmise','Information transmise'],['entendue','Information entendue ou consultée']],r.sourceInfo||'non_precise')+'<h3>📍 Déplacer la position</h3><div id="v6map"></div>'+v6Input('v6lat','Latitude',Number.isFinite(r.lat)?r.lat:'','number','step="any"')+v6Input('v6lng','Longitude',Number.isFinite(r.lng)?r.lng:'','number','step="any"')+'<label><input id="v6approx" type="checkbox" '+(r.positionApprox?'checked':'')+'> Localisation approximative</label><button type="button" class="v6btn" onclick="v6ClearPosition()">Retirer la position</button><h3>⏱️ Prolonger / réactiver</h3>'+v6Input('v6expiry','Expiration personnalisée',toDateTimeLocalValue(expiry),'datetime-local')+'<div style="display:flex;flex-wrap:wrap;gap:6px">'+[30,60,120,360,1440].map(m=>'<button type="button" class="v6btn" onclick="v6Extend('+m+')">+'+(m<60?m+' min':m/60+' h')+'</button>').join('')+'</div><menu><button class="v6btn">Enregistrer</button><button type="button" class="v6btn" onclick="v6Close()">Annuler</button></menu></form>');
+      const details=()=>{const cat=CATEGORIES[v6Val('v6type')],selected=v6Val('v6type')===type?(r.details||[]):[];document.getElementById('v6details').innerHTML='<legend>Précisions</legend>'+cat.choices.map(x=>'<label><input style="width:auto;display:inline" type="checkbox" value="'+escapeHtml(x)+'"'+(selected.includes(x)?' checked':'')+'> '+escapeHtml(x)+'</label>').join('')+(cat.extra?v6Input('v6extra',cat.extra,v6Val('v6type')===type?r.detailExtra||'':'','text','maxlength="100"'):'');};d.querySelector('#v6type').onchange=details;details();
+      const setPos=(lat,lng)=>{v6Draft={...v6Draft,lat,lng,positionMethod:'carte'};document.getElementById('v6lat').value=lat;document.getElementById('v6lng').value=lng;if(v6Picker){if(v6Pin)v6Pin.remove();v6Pin=L.marker([lat,lng]).addTo(v6Picker);}};
+      if(window.L){v6Picker=L.map('v6map').setView(Number.isFinite(r.lat)?[r.lat,r.lng]:[-21.115,55.536],Number.isFinite(r.lat)?14:10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(v6Picker);if(Number.isFinite(r.lat))setPos(r.lat,r.lng);v6Picker.on('click',e=>setPos(e.latlng.lat,e.latlng.lng));setTimeout(()=>v6Picker?.invalidateSize(),100);}else document.getElementById('v6map').textContent='Carte indisponible : saisissez les coordonnées.';
+      d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const a=v6Val('v6lat'),b=v6Val('v6lng'),lat=a===''?null:Number(a),lng=b===''?null:Number(b);if((lat===null)!==(lng===null)||(lat!==null&&(lat< -21.5||lat> -20.8||lng<55.1||lng>56))){alert('Position invalide ou hors de La Réunion.');return;}const end=v6Val('v6expiry');if(end&&Date.parse(end)<=Date.now()){alert('Choisissez une expiration future.');return;}const patch={type:v6Val('v6type'),secteur:v6Val('v6sector'),axe:v6Val('v6axe').trim(),description:v6Val('v6desc').trim(),auteur:v6Val('v6author').trim()||'Automobiliste 974',sourceInfo:v6Val('v6source'),details:[...document.querySelectorAll('#v6details input[type=checkbox]:checked')].map(x=>x.value),detailExtra:document.getElementById('v6extra')?.value.trim()||'',lat,lng,positionApprox:lat!==null&&document.getElementById('v6approx').checked,positionMethod:lat===null?null:v6Draft.positionMethod,expiresAt:end?Date.parse(end):null};try{await updateDoc(doc(db,'signalements',id),patch);v6Close();showToast('Signalement modifié.');}catch(err){showToast(err.message,'error');}};
+    };
+    window.v6ClearPosition=()=>{v6Draft={lat:null,lng:null,positionMethod:null};document.getElementById('v6lat').value='';document.getElementById('v6lng').value='';document.getElementById('v6approx').checked=false;if(v6Pin){v6Pin.remove();v6Pin=null;}};
+    window.v6Extend=minutes=>{const el=document.getElementById('v6expiry'),base=Math.max(Date.now(),Date.parse(el.value)||0);el.value=toDateTimeLocalValue(base+minutes*60000);};
+
+    v6Init(); updateAdminUI();
 
     try {
       const app = initializeApp(firebaseConfig);
@@ -1410,5 +1446,6 @@
       document.getElementById('configWarning').classList.remove('hidden');
     }
   </script>
+<dialog id="v6dialog" aria-label="Gestion administrative"></dialog>
 </body>
 </html>
