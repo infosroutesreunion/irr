@@ -1,23 +1,22 @@
 <!DOCTYPE html>
+
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Infos Routes Réunion 974 | Trafic, bouchons, accidents et travaux en direct</title>
-  <meta name="description" content="Consultez et partagez les informations routières à La Réunion : bouchons, accidents, travaux, routes barrées et dangers en direct." />
-
-  <!-- PWA & Mobile -->
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#082f49" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Routes 974" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Infos Routes Réunion 974 | Trafic, bouchons, accidents et travaux en direct</title>
+<meta content="Consultez et partagez les informations routières à La Réunion : bouchons, accidents, travaux, routes barrées et dangers en direct." name="description"/>
+<!-- PWA & Mobile -->
+<link href="./manifest.json" rel="manifest"/>
+<meta content="#082f49" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="Routes 974" name="apple-mobile-web-app-title"/>
+<link href="./icon-192.png" rel="apple-touch-icon"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<style>
     :root {
       --ink: #10243a;
       --muted: #64748b;
@@ -199,9 +198,10 @@
       *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
     }
   .home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
-</style>
 
-  <style id="mobile-modern-design">
+.home-overview>a{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px;text-decoration:none;transition:border-color .15s,transform .15s}.home-overview>a:hover{border-color:#e99a24;transform:translateY(-2px)}.home-overview>a:focus-visible{outline:3px solid #e99a24;outline-offset:3px}.home-overview>a span{font-size:12px;font-weight:700;color:#476174}.home-overview>a strong{font-size:26px;line-height:1;color:#0c4a6e}.filter-count{display:inline-flex;align-items:center;justify-content:center;min-width:1.35rem;margin-left:.3rem;padding:0 .28rem;border-radius:999px;background:#e2e8f0;color:#334155;font-size:.7rem;line-height:1.25rem;font-weight:800;font-variant-numeric:tabular-nums}.filter-count[hidden]{display:none}button[aria-pressed="true"] .filter-count{background:#fff;color:#0c4a6e}#liveReports,#travaux{scroll-margin-top:16px}@media(max-width:480px){.home-overview>a{padding:10px}.home-overview>a span{font-size:11px}}
+</style>
+<style id="mobile-modern-design">
     :root{--surface:#fff;--background:#eef3f6;--ink:#122b40;--accent:#007e80;--highlight:#ffc54b}
     html{scroll-behavior:smooth}
     body{background:var(--background);color:var(--ink)}
@@ -250,8 +250,7 @@
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   .home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
 </style>
-
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style id="v5">
 .v5-marker{background:none;border:0}.v5-pin{width:38px;height:38px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);border:3px solid white;box-shadow:0 3px 7px #0007;display:grid;place-items:center;color:white;font-size:21px}
 .v5-pin::first-line{line-height:1}.v5-pin{line-height:32px;text-align:center}
@@ -265,189 +264,163 @@
 .home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
 </style></head>
 <body class="bg-gradient-to-b from-sky-50/70 via-slate-50 to-emerald-50/30 text-slate-900 min-h-screen pb-24">
-
-  <!-- Toast de confirmation visuelle -->
-  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
-    <div id="toastInner" class="bg-emerald-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-emerald-400/40 flex items-center gap-2 whitespace-nowrap">
-      <span>✅</span>
-      <span id="toastMessage">Signalement publié en direct !</span>
-    </div>
-  </div>
-
-  <!-- En-tête : identité visuelle Infos Routes Réunion -->
-  <header class="site-header">
-    <div class="header-topline"></div>
-    <div class="site-header-inner">
-      <div class="brand-lockup">
-        <button type="button" onclick="toggleAdmin()" title="Accès Admin" class="brand-mark">974</button>
-        <div class="brand-copy">
-          <div class="brand-title-row">
-            <h1>INFOS ROUTES <span>RÉUNION</span></h1>
-            <span class="live-pill"><i></i> EN DIRECT</span>
-          </div>
-          <p>La route, on la partage ensemble.</p>
-        </div>
-      </div>
-      <div class="header-actions">
-
-        <span id="adminBadge" class="hidden admin-pill">ADMIN ACTIF</span>
-      </div>
-    </div>
-  <button id="adminNoticeBtn" class="hidden" onclick="window.v6AlertEdit()">📢 Alerte générale</button></header>
-
-  <div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4" role="alert" style="margin:12px auto;max-width:1100px"><strong id="v6AlertTitle">⚠️ ALERTE GÉNÉRALE</strong><p id="messageText" style="white-space:pre-line;margin:8px 0"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div>
-  <!-- Bandeau d'accueil -->
-  <section class="welcome-hero">
-    <div class="hero-pattern"></div>
-    <div class="hero-content">
-      <div class="hero-copy">
-        <span class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> LE TRAFIC À LA RÉUNION</span>
-        <h2>Ensemble,<br><em>roulons informés.</em></h2>
-        <p>Accidents, bouchons, travaux et dangers : Retrouvez rapidement les signalements, les travaux et la carte routière de toute l’île.</p>
-        <button type="button" onclick="openReportModal()" class="hero-report-button"><span>＋</span> Signaler un événement</button>
-        <div class="hero-trust"><span>●</span> Information collaborative : vérifiez toujours les conditions avant de partir.</div>
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="island-orbit orbit-one"></div>
-        <div class="island-orbit orbit-two"></div>
-        <div class="island-card">
-          <div class="island-card-top"><span>974</span><span class="island-live"><i></i> LIVE</span></div>
-          <div class="island-silhouette">ÎLE<br>DE LA<br>RÉUNION</div>
-          <div class="island-card-bottom"><span>ROUTES & MOBILITÉ</span><b>● ● ●</b></div>
-        </div>
-        <div class="floating-note note-top"><span>🚗</span><div><b>Trafic partagé</b><small>Par les Réunionnais</small></div></div>
-        <div class="floating-note note-bottom"><span>📍</span><div><b>5 secteurs</b><small>Toute l’île couverte</small></div></div>
-      </div>
-    </div>
-    <div class="hero-bottom-line"><span></span><span></span><span></span><span></span></div>
-  </section>
-
-  <nav class="quick-nav" aria-label="Navigation rapide">
-    <a href="#signalements">🚨 Signalements</a>
-    <a href="#map">🗺️ Carte routière</a>
-    <a href="#travaux">🚧 Travaux</a>
-  </nav>
-  <main class="main-content max-w-6xl mx-auto px-4 pt-8 space-y-10">
-
-    <!-- Alerte erreur connexion Firebase éventuelle -->
-    <div id="configWarning" class="hidden bg-red-50 border-l-4 border-red-600 p-4 rounded-r-2xl shadow-sm">
-      <p class="font-bold text-red-900 text-sm">Problème de connexion Firestore</p>
-      <p id="configWarningText" class="text-xs text-red-800 mt-1">Vérifiez que Firestore Database est bien activé et que les règles sont publiées dans votre console Firebase.</p>
-    </div>
-
-    <!-- Section 1 : Signalements -->
-    <section id="signalements"><h2 class="sr-only">Carte et informations routières</h2><div class="home-overview" aria-label="Aperçu du trafic"><div><span>🚨 Signalements visibles</span><strong id="homeReportsCount">0</strong></div><div><span>🚧 Travaux en cours ou à venir</span><strong id="homeWorksCount">0</strong></div><p>📍 Consultez la carte et les secteurs pour préparer votre trajet.</p></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
-      <div class="space-y-3 mb-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center justify-between gap-3">
-            <h2 class="text-lg font-black text-sky-950 flex items-center gap-2">
-              <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-100 text-base">🚨</span>
+<!-- Toast de confirmation visuelle -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300" id="toastBanner">
+<div class="bg-emerald-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-emerald-400/40 flex items-center gap-2 whitespace-nowrap" id="toastInner">
+<span>✅</span>
+<span id="toastMessage">Signalement publié en direct !</span>
+</div>
+</div>
+<!-- En-tête : identité visuelle Infos Routes Réunion -->
+<header class="site-header">
+<div class="header-topline"></div>
+<div class="site-header-inner">
+<div class="brand-lockup">
+<button class="brand-mark" onclick="toggleAdmin()" title="Accès Admin" type="button">974</button>
+<div class="brand-copy">
+<div class="brand-title-row">
+<h1>INFOS ROUTES <span>RÉUNION</span></h1>
+<span class="live-pill"><i></i> EN DIRECT</span>
+</div>
+<p>La route, on la partage ensemble.</p>
+</div>
+</div>
+<div class="header-actions">
+<span class="hidden admin-pill" id="adminBadge">ADMIN ACTIF</span>
+</div>
+</div>
+<button class="hidden" id="adminNoticeBtn" onclick="window.v6AlertEdit()">📢 Alerte générale</button></header>
+<div class="hidden bg-amber-100 p-4 rounded-xl mb-4" id="adminMessage" role="alert" style="margin:12px auto;max-width:1100px"><strong id="v6AlertTitle">⚠️ ALERTE GÉNÉRALE</strong><p id="messageText" style="white-space:pre-line;margin:8px 0"></p><button class="hidden text-red-700" id="removeMessage" onclick="window.removeNotice()">Supprimer le message</button></div>
+<!-- Bandeau d'accueil -->
+<section class="welcome-hero">
+<div class="hero-pattern"></div>
+<div class="hero-content">
+<div class="hero-copy">
+<span class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> LE TRAFIC À LA RÉUNION</span>
+<h2>Ensemble,<br/><em>roulons informés.</em></h2>
+<p>Accidents, bouchons, travaux et dangers : Retrouvez rapidement les signalements, les travaux et la carte routière de toute l’île.</p>
+<button class="hero-report-button" onclick="openReportModal()" type="button"><span>＋</span> Signaler un événement</button>
+<div class="hero-trust"><span>●</span> Information collaborative : vérifiez toujours les conditions avant de partir.</div>
+</div>
+<div aria-hidden="true" class="hero-visual">
+<div class="island-orbit orbit-one"></div>
+<div class="island-orbit orbit-two"></div>
+<div class="island-card">
+<div class="island-card-top"><span>974</span><span class="island-live"><i></i> LIVE</span></div>
+<div class="island-silhouette">ÎLE<br/>DE LA<br/>RÉUNION</div>
+<div class="island-card-bottom"><span>ROUTES &amp; MOBILITÉ</span><b>● ● ●</b></div>
+</div>
+<div class="floating-note note-top"><span>🚗</span><div><b>Trafic partagé</b><small>Par les Réunionnais</small></div></div>
+<div class="floating-note note-bottom"><span>📍</span><div><b>5 secteurs</b><small>Toute l’île couverte</small></div></div>
+</div>
+</div>
+<div class="hero-bottom-line"><span></span><span></span><span></span><span></span></div>
+</section>
+<main class="main-content max-w-6xl mx-auto px-4 pt-8 space-y-10">
+<!-- Alerte erreur connexion Firebase éventuelle -->
+<div class="hidden bg-red-50 border-l-4 border-red-600 p-4 rounded-r-2xl shadow-sm" id="configWarning">
+<p class="font-bold text-red-900 text-sm">Problème de connexion Firestore</p>
+<p class="text-xs text-red-800 mt-1" id="configWarningText">Vérifiez que Firestore Database est bien activé et que les règles sont publiées dans votre console Firebase.</p>
+</div>
+<!-- Section 1 : Signalements -->
+<div aria-label="Aperçu du trafic" class="home-overview"><a href="#liveReports"><span>🚨 Signalements visibles</span><strong id="homeReportsCount">0</strong></a><a href="#travaux"><span>🚧 Travaux en cours ou à venir</span><strong id="homeWorksCount">0</strong></a><p>📍 Consultez la carte et les secteurs pour préparer votre trajet.</p></div><section id="signalements"><h2 class="sr-only">Carte et informations routières</h2><div class="rounded-xl mb-4" id="map" style="height:320px"></div>
+<div class="space-y-3 mb-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center justify-between gap-3">
+<h2 class="text-lg font-black text-sky-950 flex items-center gap-2" id="liveReports" tabindex="-1">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-100 text-base">🚨</span>
               Signalements en direct
-              <span id="reportCount" class="bg-sky-950 text-amber-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0</span>
-            </h2>
-            <!-- Bouton discret desktop uniquement pour compenser le retrait en haut -->
-            <button onclick="openReportModal()" class="hidden sm:inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
-              <span>+</span> Signaler
+              <span class="bg-sky-950 text-amber-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full" id="reportCount">0</span>
+</h2>
+<!-- Bouton discret desktop uniquement pour compenser le retrait en haut -->
+<button class="hidden sm:inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer" onclick="openReportModal()">
+<span>+</span> Signaler
             </button>
-          </div>
-
-          <!-- Filtres par secteur -->
-          <div class="flex flex-wrap gap-1.5" id="reportSectorFilters">
-            <button onclick="setReportFilter('Tous')" data-report-filter="Tous" class="report-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm">Tous</button>
-            <button onclick="setReportFilter('Nord')" data-report-filter="Nord" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Nord</button>
-            <button onclick="setReportFilter('Ouest')" data-report-filter="Ouest" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Ouest</button>
-            <button onclick="setReportFilter('Sud')" data-report-filter="Sud" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Sud</button>
-            <button onclick="setReportFilter('Est')" data-report-filter="Est" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Est</button>
-            <button onclick="setReportFilter('Cirques & Plaines')" data-report-filter="Cirques & Plaines" class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Cirques & Plaines</button>
-          </div>
-        </div>
-
-        <!-- Filtre rapide par type d'événement -->
-        <div class="flex flex-wrap gap-1.5" id="reportTypeFilters">
-<button onclick="setTypeFilter('Tous')" data-type-filter="Tous" class="type-filter-btn bg-amber-400 px-3 py-1 rounded-full">Tous types</button><button onclick="setTypeFilter('Bouchon / Ralentissement')" data-type-filter="Bouchon / Ralentissement" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🚗 Bouchon / Ralentissement</button><button onclick="setTypeFilter('Accident')" data-type-filter="Accident" class="type-filter-btn bg-white border px-3 py-1 rounded-full">💥 Accident</button><button onclick="setTypeFilter('Travaux')" data-type-filter="Travaux" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🚧 Travaux</button><button onclick="setTypeFilter('Route fermée')" data-type-filter="Route fermée" class="type-filter-btn bg-white border px-3 py-1 rounded-full">⛔ Route fermée</button><button onclick="setTypeFilter('Éboulis / Chute de pierres')" data-type-filter="Éboulis / Chute de pierres" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🪨 Éboulis / Chute de pierres</button><button onclick="setTypeFilter('Radier / Inondation')" data-type-filter="Radier / Inondation" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🌊 Radier / Inondation</button><button onclick="setTypeFilter('Véhicule en panne')" data-type-filter="Véhicule en panne" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🚙 Véhicule en panne</button><button onclick="setTypeFilter('Danger / Obstacle')" data-type-filter="Danger / Obstacle" class="type-filter-btn bg-white border px-3 py-1 rounded-full">⚠️ Danger / Obstacle</button><button onclick="setTypeFilter('Conditions météo')" data-type-filter="Conditions météo" class="type-filter-btn bg-white border px-3 py-1 rounded-full">🌧️ Conditions météo</button></div>
-      </div>
-
-      <div id="reportsList" class="space-y-3">
-        <div class="bg-white rounded-2xl p-8 text-center text-slate-500 text-sm border border-slate-200/80 shadow-sm">
+</div>
+<!-- Filtres par secteur -->
+<div class="flex flex-wrap gap-1.5" id="reportSectorFilters">
+<button class="report-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm" data-report-filter="Tous" onclick="setReportFilter('Tous')">Tous<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+<button class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer" data-report-filter="Nord" onclick="setReportFilter('Nord')">Nord<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+<button class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer" data-report-filter="Ouest" onclick="setReportFilter('Ouest')">Ouest<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+<button class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer" data-report-filter="Sud" onclick="setReportFilter('Sud')">Sud<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+<button class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer" data-report-filter="Est" onclick="setReportFilter('Est')">Est<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+<button class="report-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer" data-report-filter="Cirques &amp; Plaines" onclick="setReportFilter('Cirques &amp; Plaines')">Cirques &amp; Plaines<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+</div>
+</div>
+<!-- Filtre rapide par type d'événement -->
+<div class="flex flex-wrap gap-1.5" id="reportTypeFilters">
+<button class="type-filter-btn bg-amber-400 px-3 py-1 rounded-full" data-type-filter="Tous" onclick="setTypeFilter('Tous')">Tous types<span aria-hidden="true" class="filter-count" hidden="">0</span></button><button class="type-filter-btn bg-white border px-3 py-1 rounded-full" data-type-filter="Bouchon / Ralentissement" onclick="setTypeFilter('Bouchon / Ralentissement')">🚗 Bouchon / Ralentissement<span aria-hidden="true" class="filter-count" hidden="">0</span></button><button class="type-filter-btn bg-white border px-3 py-1 rounded-full" data-type-filter="Accident" onclick="setTypeFilter('Accident')">💥 Accident<span aria-hidden="true" class="filter-count" hidden="">0</span></button><button class="type-filter-btn bg-white border px-3 py-1 rounded-full" data-type-filter="Travaux" onclick="setTypeFilter('Travaux')">🚧 Travaux<span aria-hidden="true" class="filter-count" hidden="">0</span></button><button class="type-filter-btn bg-white border px-3 py-1 rounded-full" data-type-filter="Route fermée" onclick="setTypeFilter('Route fermée')">⛔ Route fermée<span aria-hidden="true" class="filter-count" hidden="">0</span></button><button class="type-filter-btn bg-white border px-3 py-1 rounded-full" data-type-filter="Éboulis / Chute de pierres" onclick="setTypeFilter('Éboulis / Chute de pierres')">🪨 Éboulis / Chute de pierres<span aria-hidden="true" class="filter-count" hidden="">0</span></button><button class="type-filter-btn bg-white border px-3 py-1 rounded-full" data-type-filter="Radier / Inondation" onclick="setTypeFilter('Radier / Inondation')">🌊 Radier / Inondation<span aria-hidden="true" class="filter-count" hidden="">0</span></button><button class="type-filter-btn bg-white border px-3 py-1 rounded-full" data-type-filter="Véhicule en panne" onclick="setTypeFilter('Véhicule en panne')">🚙 Véhicule en panne<span aria-hidden="true" class="filter-count" hidden="">0</span></button><button class="type-filter-btn bg-white border px-3 py-1 rounded-full" data-type-filter="Danger / Obstacle" onclick="setTypeFilter('Danger / Obstacle')">⚠️ Danger / Obstacle<span aria-hidden="true" class="filter-count" hidden="">0</span></button><button class="type-filter-btn bg-white border px-3 py-1 rounded-full" data-type-filter="Conditions météo" onclick="setTypeFilter('Conditions météo')">🌧️ Conditions météo<span aria-hidden="true" class="filter-count" hidden="">0</span></button></div>
+</div>
+<div class="space-y-3" id="reportsList">
+<div class="bg-white rounded-2xl p-8 text-center text-slate-500 text-sm border border-slate-200/80 shadow-sm">
           Chargement des signalements en direct...
         </div>
-      </div>
-    </section>
-
-    <!-- Section 2 : Travaux -->
-    <section id="travaux" class="pt-2">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div class="flex items-center gap-3 flex-wrap">
-          <h2 class="text-lg font-black text-sky-950 flex items-center gap-2">
-            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-100 text-base">🚧</span>
+</div>
+</section>
+<!-- Section 2 : Travaux -->
+<section class="pt-2" id="travaux" tabindex="-1">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+<div class="flex items-center gap-3 flex-wrap">
+<h2 class="text-lg font-black text-sky-950 flex items-center gap-2">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-100 text-base">🚧</span>
             Travaux
-            <span id="worksCount" class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0</span>
-          </h2>
-          <button onclick="refreshWorksManual()" title="Actualiser la liste des travaux" class="bg-white hover:bg-sky-50 text-sky-950 border border-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-sm cursor-pointer">
+            <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full" id="worksCount">0</span>
+</h2>
+<button class="bg-white hover:bg-sky-50 text-sky-950 border border-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-sm cursor-pointer" onclick="refreshWorksManual()" title="Actualiser la liste des travaux">
             ↻
           </button>
-          <button id="addWorkBtn" onclick="openWorkModal()" class="hidden bg-sky-950 hover:bg-sky-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow cursor-pointer">
+<button class="hidden bg-sky-950 hover:bg-sky-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow cursor-pointer" id="addWorkBtn" onclick="openWorkModal()">
             + Ajouter des travaux
           </button>
-        </div>
-
-        <!-- Filtres travaux par secteur -->
-        <div class="flex flex-wrap gap-1.5" id="workSectorFilters">
-          <button onclick="setWorkFilter('Tous')" data-work-filter="Tous" class="work-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm">Tous</button>
-          <button onclick="setWorkFilter('Nord')" data-work-filter="Nord" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Nord</button>
-          <button onclick="setWorkFilter('Ouest')" data-work-filter="Ouest" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Ouest</button>
-          <button onclick="setWorkFilter('Sud')" data-work-filter="Sud" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Sud</button>
-          <button onclick="setWorkFilter('Est')" data-work-filter="Est" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Est</button>
-          <button onclick="setWorkFilter('Cirques & Plaines')" data-work-filter="Cirques & Plaines" class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer">Cirques & Plaines</button>
-        </div>
-      </div>
-
-      <label class="work-state-filter">État des travaux <select id="v6WorkFilter" class="v6btn"><option value="tous">Tous</option><option value="en_cours">En cours</option><option value="a_venir">À venir</option></select></label><div id="worksList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm border border-slate-200/80 shadow-sm md:col-span-2">
+</div>
+<!-- Filtres travaux par secteur -->
+<div class="flex flex-wrap gap-1.5" id="workSectorFilters">
+<button class="work-filter-btn bg-sky-950 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer shadow-sm" data-work-filter="Tous" onclick="setWorkFilter('Tous')">Tous<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+<button class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer" data-work-filter="Nord" onclick="setWorkFilter('Nord')">Nord<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+<button class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer" data-work-filter="Ouest" onclick="setWorkFilter('Ouest')">Ouest<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+<button class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer" data-work-filter="Sud" onclick="setWorkFilter('Sud')">Sud<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+<button class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer" data-work-filter="Est" onclick="setWorkFilter('Est')">Est<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+<button class="work-filter-btn bg-white text-slate-700 hover:bg-sky-50 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 cursor-pointer" data-work-filter="Cirques &amp; Plaines" onclick="setWorkFilter('Cirques &amp; Plaines')">Cirques &amp; Plaines<span aria-hidden="true" class="filter-count" hidden="">0</span></button>
+</div>
+</div>
+<label class="work-state-filter">État des travaux <select class="v6btn" id="v6WorkFilter"><option value="tous">Tous</option><option value="en_cours">En cours</option><option value="a_venir">À venir</option></select></label><div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="worksList">
+<div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm border border-slate-200/80 shadow-sm md:col-span-2">
           Chargement des travaux par secteur...
         </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Pied de page avec liens communautaires discrets -->
-  <button type="button" class="mobile-report-action" onclick="openReportModal()">＋ Signaler un événement</button>
-  <footer class="max-w-5xl mx-auto px-4 pt-12 pb-6 text-center text-xs text-slate-500 space-y-2.5">
-    <div class="reunion-bar h-0.5 w-24 mx-auto rounded-full mb-3 opacity-80"></div>
-    <p class="font-semibold text-sky-950/80">Infos Routes Réunion (974)</p>
-    <p>L'information routière partagée par les Réunionnais.</p>
-
-    <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-      <a href="https://whatsapp.com/channel/0029VbAsHw43AzNIHKZB4l1s" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-900 font-semibold transition">
-        <span>💬</span> Chaîne WhatsApp
+</div>
+</section>
+</main>
+<!-- Pied de page avec liens communautaires discrets -->
+<button class="mobile-report-action" onclick="openReportModal()" type="button">＋ Signaler un événement</button>
+<footer class="max-w-5xl mx-auto px-4 pt-12 pb-6 text-center text-xs text-slate-500 space-y-2.5">
+<div class="reunion-bar h-0.5 w-24 mx-auto rounded-full mb-3 opacity-80"></div>
+<p class="font-semibold text-sky-950/80">Infos Routes Réunion (974)</p>
+<p>L'information routière partagée par les Réunionnais.</p>
+<div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+<a class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-900 font-semibold transition" href="https://whatsapp.com/channel/0029VbAsHw43AzNIHKZB4l1s" rel="noopener noreferrer" target="_blank">
+<span>💬</span> Chaîne WhatsApp
       </a>
-      <span class="text-slate-300">•</span>
-      <a href="https://www.facebook.com/share/g/1BEtP8N7My/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sky-700 hover:text-sky-900 font-semibold transition">
-        <span>👥</span> Groupe Facebook
+<span class="text-slate-300">•</span>
+<a class="inline-flex items-center gap-1.5 text-sky-700 hover:text-sky-900 font-semibold transition" href="https://www.facebook.com/share/g/1BEtP8N7My/" rel="noopener noreferrer" target="_blank">
+<span>👥</span> Groupe Facebook
       </a>
-    </div>
-
-    <div id="adminVisitsBox" class="hidden inline-flex items-center gap-2 bg-sky-950 text-amber-300 font-semibold px-3.5 py-1.5 rounded-xl border border-sky-800 shadow-sm mt-2">
-      <span>📊 Visites cumulées (Admin) :</span>
-      <span id="adminVisitsCount" class="font-extrabold text-white">—</span>
-    </div>
-  </footer>
-
-
-
-  <!-- Modale : Nouveau Signalement -->
-  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-black text-sky-950">Publier un signalement</h3>
-        <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
-      </div>
-
-      <form id="reportForm" onsubmit="submitReport(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Type d'événement</label>
-          <select id="repType" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+</div>
+<div class="hidden inline-flex items-center gap-2 bg-sky-950 text-amber-300 font-semibold px-3.5 py-1.5 rounded-xl border border-sky-800 shadow-sm mt-2" id="adminVisitsBox">
+<span>📊 Visites cumulées (Admin) :</span>
+<span class="font-extrabold text-white" id="adminVisitsCount">—</span>
+</div>
+</footer>
+<!-- Modale : Nouveau Signalement -->
+<div class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4" id="reportModal">
+<div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-black text-sky-950">Publier un signalement</h3>
+<button class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none" onclick="closeReportModal()">×</button>
+</div>
+<form class="space-y-4" id="reportForm" onsubmit="submitReport(event)">
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Type d'événement</label>
+<select class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500" id="repType" required="">
 <option value="Bouchon / Ralentissement">🚗 Bouchon / Ralentissement</option>
 <option value="Accident">💥 Accident</option>
 <option value="Travaux">🚧 Travaux</option>
@@ -458,128 +431,116 @@
 <option value="Danger / Obstacle">⚠️ Danger / Obstacle</option>
 <option value="Conditions météo">🌧️ Conditions météo</option>
 </select>
-        </div>
-
-<fieldset id="dynamicDetails" class="v5-form"></fieldset>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Secteur</label>
-            <select id="repSecteur" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="Nord">Nord</option>
-              <option value="Ouest">Ouest</option>
-              <option value="Sud">Sud</option>
-              <option value="Est">Est</option>
-              <option value="Cirques & Plaines">Cirques & Plaines</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Route / Commune</label>
-            <input id="repAxe" type="text" required maxlength="60" placeholder="Ex: RN1 La Possession" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-        </div>
-
-        <section class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-3" aria-label="Localisation de l'événement">
-          <h4 class="font-bold text-sky-950">📍 Où se trouve l'événement ?</h4>
-          <button type="button" onclick="locateReport()" class="w-full rounded-lg bg-white border border-sky-300 p-3 text-left">📡 Utiliser ma position actuelle (GPS)</button>
-          <button type="button" onclick="openLocationMap()" class="w-full rounded-lg bg-white border border-sky-300 p-3 text-left">🗺️ Placer le point sur la carte</button>
-          <label for="placeSearch" class="block text-sm font-bold">Rechercher une commune ou une route</label>
-          <div class="flex gap-2"><input id="placeSearch" maxlength="100" placeholder="Ex : Cambaie, RN2, Saint-Denis" class="min-w-0 flex-1 rounded-lg border p-2"/><button type="button" onclick="searchReportPlace()" class="rounded-lg bg-sky-800 text-white px-3">Rechercher</button></div>
-          <p class="text-xs text-slate-600">La recherche de lieux est envoyée à OpenStreetMap (Nominatim). Ne saisissez pas de données personnelles.</p>
-          <div id="placeResults" class="space-y-1"></div>
-          <div id="reportLocationMap" class="hidden" style="height:240px;border-radius:12px;z-index:0"></div>
-          <p id="positionStatus" role="status" class="text-sm font-semibold text-sky-800">Aucune position choisie : vous pouvez publier avec une localisation approximative (commune / axe), sans marqueur précis.</p>
-          <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="approxPosition"/> Position approximative (par exemple, centre de la commune)</label>
-          <button type="button" onclick="clearReportPosition()" class="text-sm underline">Retirer la position</button>
-        </section>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Précisions (sens, voie bloquée...)</label>
-          <textarea id="repDesc" rows="3" required maxlength="280" placeholder="Ex: Voie de droite neutralisée juste avant la sortie Grande Chaloupe sens Nord -> Ouest." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Votre pseudo (optionnel)</label>
-          <input id="repAuteur" type="text" maxlength="30" placeholder="Ex: Fred 974" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeReportModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
-          <button type="submit" id="submitReportBtn" class="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer">Publier en direct</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modale : Ajouter ou modifier un travail (Admin uniquement) -->
-  <div id="workModal" class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="workModalTitle" class="text-lg font-black text-sky-950">Ajouter un chantier / travail</h3>
-        <button onclick="closeWorkModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
-      </div>
-
-      <form id="workForm" onsubmit="submitWork(event)" class="space-y-4"><label>Début prévu (facultatif)<input id="v6WorkStart" type="datetime-local"></label><label>État des travaux<select id="v6WorkStatus"><option value="en_cours" selected>En cours</option><option value="a_venir">À venir</option></select></label>
-        <input type="hidden" id="workIdInput" />
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Secteur</label>
-            <select id="workSecteur" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
-              <option value="Nord">Nord</option>
-              <option value="Ouest">Ouest</option>
-              <option value="Sud">Sud</option>
-              <option value="Est">Est</option>
-              <option value="Cirques & Plaines">Cirques & Plaines</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Route / Commune</label>
-            <input id="workAxe" type="text" required maxlength="60" placeholder="Ex: RN1 Saint-Denis" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Période / Horaires affichés</label>
-          <input id="workPeriode" type="text" required maxlength="80" placeholder="Ex: Nuits du 17 au 20 déc. de 20h à 5h" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Fin prévue (disparition auto)</label>
-          <input id="workEndAt" type="datetime-local" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Le chantier disparaît automatiquement pour les visiteurs une fois cette date/heure dépassée.</p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Description des travaux</label>
-          <textarea id="workDesc" rows="3" required maxlength="260" placeholder="Ex: Réfection chaussée et basculement de circulation sur une voie." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-        </div>
-
-        <fieldset class="border border-slate-200 rounded-xl p-3 space-y-2">
-          <legend class="text-xs font-bold text-slate-700 uppercase px-1">📍 Localisation sur la carte (facultative)</legend>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="openWorkLocationMap()" class="text-sm bg-slate-100 rounded-lg px-3 py-2">🗺️ Placer le point</button>
-            <button type="button" onclick="locateWork()" class="text-sm bg-slate-100 rounded-lg px-3 py-2">📡 Ma position GPS</button>
-          </div>
-          <div id="workLocationMap" class="hidden rounded-xl" style="height:230px"></div>
-          <div class="flex gap-2">
-            <input id="workPlaceSearch" type="search" placeholder="Commune ou route à La Réunion" class="min-w-0 flex-1 border rounded-lg px-2 py-2 text-sm" />
-            <button type="button" onclick="searchWorkPlace()" class="bg-slate-100 rounded-lg px-3 py-2 text-sm">Rechercher</button>
-          </div>
-          <p class="text-xs text-slate-500">La recherche est envoyée à OpenStreetMap (Nominatim).</p>
-          <div id="workPlaceResults" class="space-y-1"></div>
-          <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="workApprox" /> Position approximative</label>
-          <p id="workPositionStatus" role="status" class="text-xs text-slate-600">Aucune position : le chantier restera uniquement dans la liste.</p>
-          <button type="button" onclick="clearWorkPosition()" class="text-xs text-rose-700">Retirer la position</button>
-        </fieldset>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeWorkModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
-          <button type="submit" id="submitWorkBtn" class="bg-sky-950 hover:bg-sky-900 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer">Publier le chantier</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Firebase SDK & Logique de l'application -->
-  <script type="module">
+</div>
+<fieldset class="v5-form" id="dynamicDetails"></fieldset>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Secteur</label>
+<select class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500" id="repSecteur" required="">
+<option value="Nord">Nord</option>
+<option value="Ouest">Ouest</option>
+<option value="Sud">Sud</option>
+<option value="Est">Est</option>
+<option value="Cirques &amp; Plaines">Cirques &amp; Plaines</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Route / Commune</label>
+<input class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" id="repAxe" maxlength="60" placeholder="Ex: RN1 La Possession" required="" type="text"/>
+</div>
+</div>
+<section aria-label="Localisation de l'événement" class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-3">
+<h4 class="font-bold text-sky-950">📍 Où se trouve l'événement ?</h4>
+<button class="w-full rounded-lg bg-white border border-sky-300 p-3 text-left" onclick="locateReport()" type="button">📡 Utiliser ma position actuelle (GPS)</button>
+<button class="w-full rounded-lg bg-white border border-sky-300 p-3 text-left" onclick="openLocationMap()" type="button">🗺️ Placer le point sur la carte</button>
+<label class="block text-sm font-bold" for="placeSearch">Rechercher une commune ou une route</label>
+<div class="flex gap-2"><input class="min-w-0 flex-1 rounded-lg border p-2" id="placeSearch" maxlength="100" placeholder="Ex : Cambaie, RN2, Saint-Denis"/><button class="rounded-lg bg-sky-800 text-white px-3" onclick="searchReportPlace()" type="button">Rechercher</button></div>
+<p class="text-xs text-slate-600">La recherche de lieux est envoyée à OpenStreetMap (Nominatim). Ne saisissez pas de données personnelles.</p>
+<div class="space-y-1" id="placeResults"></div>
+<div class="hidden" id="reportLocationMap" style="height:240px;border-radius:12px;z-index:0"></div>
+<p class="text-sm font-semibold text-sky-800" id="positionStatus" role="status">Aucune position choisie : vous pouvez publier avec une localisation approximative (commune / axe), sans marqueur précis.</p>
+<label class="flex items-start gap-2 text-sm"><input id="approxPosition" type="checkbox"/> Position approximative (par exemple, centre de la commune)</label>
+<button class="text-sm underline" onclick="clearReportPosition()" type="button">Retirer la position</button>
+</section>
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Précisions (sens, voie bloquée...)</label>
+<textarea class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" id="repDesc" maxlength="280" placeholder="Ex: Voie de droite neutralisée juste avant la sortie Grande Chaloupe sens Nord -&gt; Ouest." required="" rows="3"></textarea>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Votre pseudo (optionnel)</label>
+<input class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" id="repAuteur" maxlength="30" placeholder="Ex: Fred 974" type="text"/>
+</div>
+<div class="flex justify-end gap-2 pt-2">
+<button class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer" onclick="closeReportModal()" type="button">Annuler</button>
+<button class="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer" id="submitReportBtn" type="submit">Publier en direct</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Modale : Ajouter ou modifier un travail (Admin uniquement) -->
+<div class="hidden fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm flex items-center justify-center p-4" id="workModal">
+<div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-black text-sky-950" id="workModalTitle">Ajouter un chantier / travail</h3>
+<button class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none" onclick="closeWorkModal()">×</button>
+</div>
+<form class="space-y-4" id="workForm" onsubmit="submitWork(event)"><label>Début prévu (facultatif)<input id="v6WorkStart" type="datetime-local"/></label><label>État des travaux<select id="v6WorkStatus"><option selected="" value="en_cours">En cours</option><option value="a_venir">À venir</option></select></label>
+<input id="workIdInput" type="hidden">
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Secteur</label>
+<select class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500" id="workSecteur" required="">
+<option value="Nord">Nord</option>
+<option value="Ouest">Ouest</option>
+<option value="Sud">Sud</option>
+<option value="Est">Est</option>
+<option value="Cirques &amp; Plaines">Cirques &amp; Plaines</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Route / Commune</label>
+<input class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" id="workAxe" maxlength="60" placeholder="Ex: RN1 Saint-Denis" required="" type="text"/>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Période / Horaires affichés</label>
+<input class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" id="workPeriode" maxlength="80" placeholder="Ex: Nuits du 17 au 20 déc. de 20h à 5h" required="" type="text"/>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Fin prévue (disparition auto)</label>
+<input class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" id="workEndAt" required="" type="datetime-local"/>
+<p class="text-[11px] text-slate-500 mt-1">Le chantier disparaît automatiquement pour les visiteurs une fois cette date/heure dépassée.</p>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-700 uppercase mb-1">Description des travaux</label>
+<textarea class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" id="workDesc" maxlength="260" placeholder="Ex: Réfection chaussée et basculement de circulation sur une voie." required="" rows="3"></textarea>
+</div>
+<fieldset class="border border-slate-200 rounded-xl p-3 space-y-2">
+<legend class="text-xs font-bold text-slate-700 uppercase px-1">📍 Localisation sur la carte (facultative)</legend>
+<div class="flex flex-wrap gap-2">
+<button class="text-sm bg-slate-100 rounded-lg px-3 py-2" onclick="openWorkLocationMap()" type="button">🗺️ Placer le point</button>
+<button class="text-sm bg-slate-100 rounded-lg px-3 py-2" onclick="locateWork()" type="button">📡 Ma position GPS</button>
+</div>
+<div class="hidden rounded-xl" id="workLocationMap" style="height:230px"></div>
+<div class="flex gap-2">
+<input class="min-w-0 flex-1 border rounded-lg px-2 py-2 text-sm" id="workPlaceSearch" placeholder="Commune ou route à La Réunion" type="search"/>
+<button class="bg-slate-100 rounded-lg px-3 py-2 text-sm" onclick="searchWorkPlace()" type="button">Rechercher</button>
+</div>
+<p class="text-xs text-slate-500">La recherche est envoyée à OpenStreetMap (Nominatim).</p>
+<div class="space-y-1" id="workPlaceResults"></div>
+<label class="flex items-center gap-2 text-sm"><input id="workApprox" type="checkbox"/> Position approximative</label>
+<p class="text-xs text-slate-600" id="workPositionStatus" role="status">Aucune position : le chantier restera uniquement dans la liste.</p>
+<button class="text-xs text-rose-700" onclick="clearWorkPosition()" type="button">Retirer la position</button>
+</fieldset>
+<div class="flex justify-end gap-2 pt-2">
+<button class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer" onclick="closeWorkModal()" type="button">Annuler</button>
+<button class="bg-sky-950 hover:bg-sky-900 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow cursor-pointer" id="submitWorkBtn" type="submit">Publier le chantier</button>
+</div>
+</input></form>
+</div>
+</div>
+<!-- Firebase SDK & Logique de l'application -->
+<script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
@@ -870,6 +831,22 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     };
 
+    function updateFacetCounts(containerId,key,items,getValue){
+      const container=document.getElementById(containerId);
+      container.querySelectorAll('button').forEach(btn=>{
+        const value=btn.dataset[key];
+        const count=value==='Tous'?items.length:items.filter(item=>getValue(item)===value).length;
+        const badge=btn.querySelector('.filter-count');
+        const base=btn.dataset.baseLabel||(btn.dataset.baseLabel=btn.textContent.trim());
+        badge.textContent=String(count);badge.hidden=count===0;
+        btn.setAttribute('aria-label',base+' : '+count);
+        btn.setAttribute('aria-pressed',String(value===(key==='reportFilter'?currentReportFilter:key==='typeFilter'?currentTypeFilter:currentWorkFilter)));
+      });
+    }
+    function updateReportCounts(reports){
+      updateFacetCounts('reportTypeFilters','typeFilter',reports.filter(r=>currentReportFilter==='Tous'||r.secteur===currentReportFilter),r=>canonical(r.type));
+      updateFacetCounts('reportSectorFilters','reportFilter',reports.filter(r=>currentTypeFilter==='Tous'||sameType(r.type,currentTypeFilter)),r=>r.secteur);
+    }
     function renderReports() {
       const list = document.getElementById('reportsList');
       const votedMap = getVotedMap();
@@ -883,7 +860,8 @@
       });
 
       document.getElementById('reportCount').textContent = filtered.length;
-      document.getElementById('homeReportsCount').textContent=allReports.filter(visibleReport).length;
+      document.getElementById('homeReportsCount').textContent = allReports.filter(r=>ALLOWED_REPORT_TYPES.includes(canonical(r.type))&&!isReportExpired(r)).length;
+      updateReportCounts(activeReports);
 
       if (!filtered.length) {
         list.innerHTML = `
@@ -957,6 +935,7 @@
       const list = document.getElementById('worksList');
       const activeWorks = allWorks.filter(w => v6WorkVisible(w));
       document.getElementById('homeWorksCount').textContent=activeWorks.length;
+      updateFacetCounts('workSectorFilters','workFilter',activeWorks,w=>w.secteur);
       const filtered = activeWorks.filter(w=>(currentWorkFilter==='Tous'||w.secteur===currentWorkFilter)&&(v6WorkFilter==='tous'||v6WorkFilter===v6WorkState(w))); 
 
       document.getElementById('worksCount').textContent = filtered.length;
@@ -1425,6 +1404,6 @@
       document.getElementById('configWarning').classList.remove('hidden');
     }
   </script>
-<dialog id="v6dialog" aria-label="Gestion administrative"></dialog>
+<dialog aria-label="Gestion administrative" id="v6dialog"></dialog>
 </body>
 </html>
