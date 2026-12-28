@@ -77,8 +77,7 @@
       box-shadow:0 0 0 4px rgba(78,224,169,.13); animation:pulse 2s infinite;
     }
     .header-actions { display:flex; align-items:center; gap:9px; }
-    .install-app { border:1px solid rgba(255,255,255,.25); border-radius:10px; padding:9px 12px;
-      background:rgba(255,255,255,.09); color:#fff; font-size:11px; font-weight:800; cursor:pointer; }
+
     .admin-pill { border-radius:9px; padding:8px 10px; background:#e34c58; color:white; font-size:10px; font-weight:900; }
     .welcome-hero {
       position:relative; overflow:hidden; color:white;
@@ -168,7 +167,7 @@
       .brand-copy p { font-size:9px; }
       .brand-title-row { gap:7px; }
       .live-pill { padding:4px 6px; font-size:7px; }
-      .install-app { padding:8px; font-size:9px; }
+
       .welcome-hero { min-height:0; }
       .hero-content { grid-template-columns:1fr; gap:12px; padding:35px 20px 29px; }
       .hero-copy h2 { font-size:39px; margin-top:13px; }
@@ -199,7 +198,8 @@
     @media (prefers-reduced-motion: reduce) {
       *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
     }
-  </style>
+  .home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
+</style>
 
   <style id="mobile-modern-design">
     :root{--surface:#fff;--background:#eef3f6;--ink:#122b40;--accent:#007e80;--highlight:#ffc54b}
@@ -248,7 +248,8 @@
       footer{padding-bottom:28px}
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-  </style>
+  .home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
+</style>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style id="v5">
@@ -257,9 +258,11 @@
 .v5-pin span{transform:rotate(45deg);display:block;line-height:32px}.v5-pin.approx{border-style:dashed}
 .v5-detail{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.v5-detail span{background:#e2e8f0;color:#17344d;padding:4px 8px;border-radius:8px;font-size:12px}
 .v5-form{border:1px solid #cbd5e1;border-radius:12px;padding:12px;background:#f8fafc}.v5-form legend{font-weight:800;font-size:13px}.v5-form label{display:block;font-size:13px;margin:8px 0}.v5-form input[type=text],.v5-form input:not([type]){display:block;width:100%;border:1px solid #cbd5e1;padding:8px;border-radius:8px}
+.home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
 </style>
 <style>
-#v6tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.v6btn{border:1px solid #94a3b8;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;background:#f8fafc;color:#172554}#v6dialog{border:0;border-radius:18px;padding:22px;width:min(95vw,650px);max-height:90vh;overflow:auto;color:#10243a;background:white;z-index:5000}#v6dialog::backdrop{background:#0f172a99}#v6dialog label{display:block;margin:10px 0}#v6dialog input,#v6dialog select,#v6dialog textarea{display:block;width:100%;border:1px solid #94a3b8;border-radius:8px;padding:8px}#v6dialog menu{display:flex;flex-wrap:wrap;gap:8px;padding:0}#v6map{height:250px;margin:10px 0;border-radius:12px}#adminMessage[data-level=info]{background:#dbeafe;color:#1e3a8a}#adminMessage[data-level=warning]{background:#fef3c7;color:#78350f}#adminMessage[data-level=danger]{background:#fee2e2;color:#991b1b}#adminMessage[data-level=success]{background:#d1fae5;color:#065f46}html.v6-dark{color-scheme:dark;--paper:#0f172a;--ink:#e2e8f0;--muted:#cbd5e1;--line:#475569}html.v6-dark body,html.v6-dark .bg-white,html.v6-dark .bg-slate-50,html.v6-dark .bg-sky-50,html.v6-dark article{background:#1e293b!important;color:#e2e8f0!important;border-color:#475569!important}html.v6-dark [class*="text-slate-"],html.v6-dark [class*="text-sky-950"],html.v6-dark [class*="text-teal-800"]{color:#e2e8f0!important}html.v6-dark input,html.v6-dark textarea,html.v6-dark select,html.v6-dark #v6dialog{background:#273449!important;color:#f1f5f9!important}html.v6-dark .leaflet-popup-content-wrapper{background:#273449;color:white}
+#v6tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.v6btn{border:1px solid #94a3b8;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;background:#f8fafc;color:#172554}#v6dialog{border:0;border-radius:18px;padding:22px;width:min(95vw,650px);max-height:90vh;overflow:auto;color:#10243a;background:white;z-index:5000}#v6dialog::backdrop{background:#0f172a99}#v6dialog label{display:block;margin:10px 0}#v6dialog input,#v6dialog select,#v6dialog textarea{display:block;width:100%;border:1px solid #94a3b8;border-radius:8px;padding:8px}#v6dialog menu{display:flex;flex-wrap:wrap;gap:8px;padding:0}#v6map{height:250px;margin:10px 0;border-radius:12px}#adminMessage[data-level=info]{background:#dbeafe;color:#1e3a8a}#adminMessage[data-level=warning]{background:#fef3c7;color:#78350f}#adminMessage[data-level=danger]{background:#fee2e2;color:#991b1b}#adminMessage[data-level=success]{background:#d1fae5;color:#065f46}
+.home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
 </style></head>
 <body class="bg-gradient-to-b from-sky-50/70 via-slate-50 to-emerald-50/30 text-slate-900 min-h-screen pb-24">
 
@@ -286,7 +289,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="installAppBtn" type="button" onclick="installPwaApp()" class="install-app hidden">↓ Installer l’application</button>
+
         <span id="adminBadge" class="hidden admin-pill">ADMIN ACTIF</span>
       </div>
     </div>
@@ -299,9 +302,9 @@
       <div class="hero-copy">
         <span class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> LE TRAFIC À LA RÉUNION</span>
         <h2>Ensemble,<br><em>roulons informés.</em></h2>
-        <p>Accidents, bouchons, travaux et dangers : consultez les informations partagées par les automobilistes de toute l’île.</p>
+        <p>Accidents, bouchons, travaux et dangers : Retrouvez rapidement les signalements, les travaux et la carte routière de toute l’île.</p>
         <button type="button" onclick="openReportModal()" class="hero-report-button"><span>＋</span> Signaler un événement</button>
-        <div class="hero-trust"><span>●</span> Une information collaborative et actualisée en direct</div>
+        <div class="hero-trust"><span>●</span> Information collaborative : vérifiez toujours les conditions avant de partir.</div>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="island-orbit orbit-one"></div>
@@ -320,6 +323,7 @@
 
   <nav class="quick-nav" aria-label="Navigation rapide">
     <a href="#signalements">🚨 Signalements</a>
+    <a href="#map">🗺️ Carte routière</a>
     <a href="#travaux">🚧 Travaux</a>
   </nav>
   <main class="main-content max-w-6xl mx-auto px-4 pt-8 space-y-10">
@@ -331,7 +335,7 @@
     </div>
 
     <!-- Section 1 : Signalements -->
-    <section id="signalements"><div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4"><p id="messageText"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div><div id="v6tools"><button type="button" class="v6btn" onclick="v6Theme()">🌙 Thème clair / sombre</button><button type="button" class="v6btn" onclick="v6Install()">📲 Installer l’application</button></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
+    <section id="signalements"><h2 class="sr-only">Carte et informations routières</h2><div id="adminMessage" class="hidden bg-amber-100 p-4 rounded-xl mb-4"><p id="messageText"></p><button id="removeMessage" class="hidden text-red-700" onclick="window.removeNotice()">Supprimer le message</button></div><div class="home-overview" aria-label="Aperçu du trafic"><div><span>🚨 Signalements visibles</span><strong id="homeReportsCount">0</strong></div><div><span>🚧 Travaux en cours ou à venir</span><strong id="homeWorksCount">0</strong></div><p>📍 Consultez la carte et les secteurs pour préparer votre trajet.</p></div><div id="map" style="height:320px" class="rounded-xl mb-4"></div>
       <div class="space-y-3 mb-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center justify-between gap-3">
@@ -375,7 +379,7 @@
         <div class="flex items-center gap-3 flex-wrap">
           <h2 class="text-lg font-black text-sky-950 flex items-center gap-2">
             <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-100 text-base">🚧</span>
-            Travaux en cours
+            Travaux
             <span id="worksCount" class="bg-amber-100 text-amber-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full">0</span>
           </h2>
           <button onclick="refreshWorksManual()" title="Actualiser la liste des travaux" class="bg-white hover:bg-sky-50 text-sky-950 border border-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-xl shadow-sm cursor-pointer">
@@ -397,7 +401,7 @@
         </div>
       </div>
 
-      <label class="block mb-3 text-sm">État des travaux <select id="v6WorkFilter" class="v6btn"><option value="tous">Tous les états visibles</option><option value="en_cours">En cours</option><option value="planifie">Planifiés</option><option value="termine">Terminés (admin)</option></select></label><div id="worksList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <label class="work-state-filter">État des travaux <select id="v6WorkFilter" class="v6btn"><option value="tous">Tous</option><option value="en_cours">En cours</option><option value="a_venir">À venir</option></select></label><div id="worksList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm border border-slate-200/80 shadow-sm md:col-span-2">
           Chargement des travaux par secteur...
         </div>
@@ -513,7 +517,7 @@
         <button onclick="closeWorkModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold px-2 cursor-pointer leading-none">&times;</button>
       </div>
 
-      <form id="workForm" onsubmit="submitWork(event)" class="space-y-4"><label>Début prévu (facultatif)<input id="v6WorkStart" type="datetime-local"></label><label>État du chantier<select id="v6WorkStatus"><option value="planifie">Planifié</option><option value="en_cours" selected>En cours</option><option value="termine">Terminé</option></select></label>
+      <form id="workForm" onsubmit="submitWork(event)" class="space-y-4"><label>Début prévu (facultatif)<input id="v6WorkStart" type="datetime-local"></label><label>État des travaux<select id="v6WorkStatus"><option value="en_cours" selected>En cours</option><option value="a_venir">À venir</option></select></label>
         <input type="hidden" id="workIdInput" />
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -616,7 +620,6 @@
     let allReports = [];
     let allWorks = [];
     let totalVisits = null;
-    let deferredPrompt = null;
     let toastTimer = null;
 
     function showToast(message, variant = 'success') {
@@ -645,28 +648,6 @@
         navigator.serviceWorker.register('./service-worker.js').catch(() => {});
       });
     }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById('installAppBtn');
-      if (btn) btn.classList.remove('hidden');
-    });
-
-    window.installPwaApp = async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      const btn = document.getElementById('installAppBtn');
-      if (btn) btn.classList.add('hidden');
-    };
-
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      const btn = document.getElementById('installAppBtn');
-      if (btn) btn.classList.add('hidden');
-    });
 
     function updateVisitsUI() {
       const box = document.getElementById('adminVisitsBox');
@@ -901,6 +882,7 @@
       });
 
       document.getElementById('reportCount').textContent = filtered.length;
+      document.getElementById('homeReportsCount').textContent=allReports.filter(visibleReport).length;
 
       if (!filtered.length) {
         list.innerHTML = `
@@ -972,7 +954,8 @@
 
     function renderWorks() {
       const list = document.getElementById('worksList');
-      const activeWorks = isAdmin ? allWorks : allWorks.filter(w => v6WorkVisible(w));
+      const activeWorks = allWorks.filter(w => v6WorkVisible(w));
+      document.getElementById('homeWorksCount').textContent=activeWorks.length;
       const filtered = activeWorks.filter(w=>(currentWorkFilter==='Tous'||w.secteur===currentWorkFilter)&&(v6WorkFilter==='tous'||v6WorkFilter===v6WorkState(w))); 
 
       document.getElementById('worksCount').textContent = filtered.length;
@@ -1168,7 +1151,7 @@
         document.getElementById('workAxe').value = work.axe || '';
         document.getElementById('workPeriode').value = work.periode || '';
         document.getElementById('workEndAt').value = toDateTimeLocalValue(getWorkEndMs(work));
-        document.getElementById('v6WorkStart').value=toDateTimeLocalValue(getTimestampMs(work.startAt)); document.getElementById('v6WorkStatus').value=work.status||'en_cours';
+        document.getElementById('v6WorkStart').value=toDateTimeLocalValue(getTimestampMs(work.startAt)); document.getElementById('v6WorkStatus').value=work.status==='planifie'?'a_venir':(work.status||'en_cours');
         document.getElementById('workDesc').value = work.description || '';
         if(Number.isFinite(work.lat)&&Number.isFinite(work.lng)){openWorkLocationMap();setWorkPosition(work.lat,work.lng,work.positionMethod||'carte',!!work.positionApprox);}
         titleEl.textContent = 'Modifier le chantier / travail';
@@ -1283,7 +1266,7 @@
 
       const endInput = document.getElementById('workEndAt').value;
       const endMs = Date.parse(endInput);
-      const startInput=document.getElementById('v6WorkStart').value; if(startInput&&Date.parse(startInput)>=endMs){alert('Le début doit précéder la fin.');return;}
+      const startInput=document.getElementById('v6WorkStart').value; const selectedState=document.getElementById('v6WorkStatus').value; if(selectedState==='a_venir'&&!startInput){alert('Indiquez le début prévu pour des travaux à venir.');return;} if(startInput&&Date.parse(startInput)>=endMs){alert('Le début doit précéder la fin.');return;}
       if (!endInput || Number.isNaN(endMs)) {
         alert("Veuillez saisir une date et heure de fin valides.");
         return;
@@ -1386,18 +1369,13 @@
     }
 
 
-    let v6Notice=null,v6WorkFilter='tous',v6Picker=null,v6Pin=null,v6Draft=null,v6InstallEvent=null;
-    function v6WorkState(w){return isWorkExpired(w)?'termine':(w.status||'en_cours');}
-    function v6WorkVisible(w){return v6WorkState(w)==='en_cours'&&(!getTimestampMs(w.startAt)||getTimestampMs(w.startAt)<=Date.now());}
-    function v6StatusLabel(x){return {planifie:'Planifié',en_cours:'En cours',termine:'Terminé'}[x]||x;}
+    let v6Notice=null,v6WorkFilter='tous',v6Picker=null,v6Pin=null,v6Draft=null;
+    function v6WorkState(w){if(isWorkExpired(w)||w.status==='termine')return 'termine';const start=getTimestampMs(w.startAt);if(start)return start>Date.now()?'a_venir':'en_cours';return w.status==='planifie'||w.status==='a_venir'?'a_venir':'en_cours';}
+    function v6WorkVisible(w){return ['en_cours','a_venir'].includes(v6WorkState(w));}
+    function v6StatusLabel(x){return {a_venir:'À venir',en_cours:'En cours',termine:'Terminé'}[x]||x;}
     function v6Init(){
-      try{document.documentElement.classList.toggle('v6-dark',localStorage.getItem('irr_theme')==='dark');}catch(e){}
       document.getElementById('v6WorkFilter').addEventListener('change',e=>{v6WorkFilter=e.target.value;renderWorks();});
-      window.addEventListener('beforeinstallprompt',e=>{v6InstallEvent=e;});
-      window.addEventListener('appinstalled',()=>{v6InstallEvent=null;showToast('Application installée.');});
     }
-    window.v6Theme=()=>{const dark=document.documentElement.classList.toggle('v6-dark');try{localStorage.setItem('irr_theme',dark?'dark':'light');}catch(e){}};
-    window.v6Install=async()=>{if(v6InstallEvent){const e=v6InstallEvent;v6InstallEvent=null;try{await e.prompt();await e.userChoice;}catch(err){showToast('Installation indisponible.','error');}}else{alert('Android : utilisez « Installer l’application » ou « Ajouter à l’écran d’accueil » dans le menu du navigateur. Sur iPhone/iPad : Safari → Partager → Sur l’écran d’accueil. Sur ordinateur : recherchez l’icône d’installation dans la barre d’adresse.');}};
     function v6RenderNotice(){const el=document.getElementById('adminMessage'),n=v6Notice,now=Date.now();const visible=!!n&&!!n.text&&(!getTimestampMs(n.startAt)||getTimestampMs(n.startAt)<=now)&&(!getTimestampMs(n.endAt)||getTimestampMs(n.endAt)>now);el.classList.toggle('hidden',!visible);el.dataset.level=n?.level||'warning';document.getElementById('messageText').textContent=visible?n.text:'';}
     function v6Close(){const d=document.getElementById('v6dialog');if(v6Picker){v6Picker.remove();v6Picker=null;v6Pin=null;}if(d.open)d.close();}
     window.v6Close=v6Close;
