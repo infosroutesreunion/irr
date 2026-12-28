@@ -935,15 +935,16 @@
       const list = document.getElementById('worksList');
       const activeWorks = allWorks.filter(w => v6WorkVisible(w));
       document.getElementById('homeWorksCount').textContent=activeWorks.length;
-      updateFacetCounts('workSectorFilters','workFilter',activeWorks,w=>w.secteur);
-      const filtered = activeWorks.filter(w=>(currentWorkFilter==='Tous'||w.secteur===currentWorkFilter)&&(v6WorkFilter==='tous'||v6WorkFilter===v6WorkState(w))); 
+      const stateWorks = activeWorks.filter(w => v6WorkFilter === 'tous' || v6WorkFilter === v6WorkState(w));
+      updateFacetCounts('workSectorFilters','workFilter',stateWorks,w=>w.secteur);
+      const filtered = stateWorks.filter(w => currentWorkFilter === 'Tous' || w.secteur === currentWorkFilter); 
 
       document.getElementById('worksCount').textContent = filtered.length;
 
       if (!filtered.length) {
         list.innerHTML = `
           <div class="bg-white rounded-2xl p-6 text-center border border-slate-200/80 shadow-sm md:col-span-2">
-            <p class="text-sky-950 font-bold text-sm">Aucun chantier signalé dans ce secteur.</p>
+            <p class="text-sky-950 font-bold text-sm">Aucun chantier ne correspond aux filtres sélectionnés.</p>
             <p class="text-slate-400 text-xs mt-1">${isAdmin ? 'Cliquez sur "+ Ajouter des travaux" pour publier un chantier.' : 'Consultez les autres secteurs ou revenez vérifier avant votre départ.'}</p>
           </div>
         `;
