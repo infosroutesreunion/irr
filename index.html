@@ -200,7 +200,7 @@
   .home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
 
 .home-overview>a{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px;text-decoration:none;transition:border-color .15s,transform .15s}.home-overview>a:hover{border-color:#e99a24;transform:translateY(-2px)}.home-overview>a:focus-visible{outline:3px solid #e99a24;outline-offset:3px}.home-overview>a span{font-size:12px;font-weight:700;color:#476174}.home-overview>a strong{font-size:26px;line-height:1;color:#0c4a6e}.filter-count{display:inline-flex;align-items:center;justify-content:center;min-width:1.35rem;margin-left:.3rem;padding:0 .28rem;border-radius:999px;background:#e2e8f0;color:#334155;font-size:.7rem;line-height:1.25rem;font-weight:800;font-variant-numeric:tabular-nums}.filter-count[hidden]{display:none}button[aria-pressed="true"] .filter-count{background:#fff;color:#0c4a6e}#liveReports,#travaux{scroll-margin-top:16px}@media(max-width:480px){.home-overview>a{padding:10px}.home-overview>a span{font-size:11px}}
-.traffic-panel{width:100%;max-width:400px;padding:12px;background:#082f49;border:1px solid #477787;border-radius:20px;box-shadow:0 12px 30px #061d2e80;color:#b9dce2}.traffic-head,.traffic-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;padding:5px}.traffic-head span{color:#60e5b3}.traffic-panel svg{display:block;width:100%;height:auto}.traffic-foot{color:#a7c3cd}
+.traffic-panel{width:100%;max-width:400px;padding:12px;background:#e8f7fb;border:1px solid #a6d9df;border-radius:20px;box-shadow:0 12px 30px #061d2e80;color:#164b65}.traffic-head,.traffic-foot{display:flex;justify-content:space-between;gap:8px;font-size:10px;padding:5px}.traffic-head span{color:#087d70}#heroRealMap{height:245px;width:100%;border-radius:14px;overflow:hidden;background:#dcebf1;isolation:isolate}#heroRealMap .leaflet-control-attribution{font-size:8px}#heroRealMap .leaflet-marker-pane{pointer-events:none}.traffic-foot{color:#39677a}
 </style>
 <style id="mobile-modern-design">
     :root{--surface:#fff;--background:#eef3f6;--ink:#122b40;--accent:#007e80;--highlight:#ffc54b}
@@ -303,9 +303,10 @@
 <button class="hero-report-button" onclick="openReportModal()" type="button"><span>＋</span> Signaler un événement</button>
 <div class="hero-trust"><span>●</span> Une information collaborative et actualisée en direct</div>
 </div>
-<div class="hero-visual" aria-label="Carte schématique dynamique des signalements de La Réunion">
+<div class="hero-visual" aria-label="Carte géographique de La Réunion">
 <div class="traffic-panel"><div class="traffic-head"><b>INFOS TRAFIC • 974</b><span>● EN DIRECT</span></div>
-<svg viewBox="0 0 360 245" role="img" aria-label="Schéma de l'île, positions indicatives"><defs><linearGradient id="sea" x2="1" y2="1"><stop stop-color="#103f58"/><stop offset="1" stop-color="#082f49"/></linearGradient></defs><rect width="360" height="245" rx="14" fill="url(#sea)"/><g stroke="#3b7284" opacity=".25" fill="none"><path d="M0 50H360M0 100H360M0 150H360M0 200H360M60 0V245M120 0V245M180 0V245M240 0V245M300 0V245"/></g><path d="M173 16 Q207 20 230 43 L266 72 286 116 274 158 242 192 208 219 169 225 130 211 93 183 74 144 77 103 96 65 133 32Z" fill="#165367" stroke="#52b9b2" stroke-width="2"/><g fill="none" stroke="#75a6b0" stroke-width="2" opacity=".85"><path d="M173 22 Q218 24 258 72 L279 117 268 158 237 190 205 214 169 219 131 205 99 180 81 143 84 105 102 70 137 38Z"/><path d="M84 105L144 111 173 22M144 111L99 180M144 111L205 214M144 111L279 117M144 111L237 190"/></g><g fill="#c6e4e6" font-size="10"><text x="132" y="12">SAINT-DENIS</text><text x="281" y="113">EST</text><text x="32" y="112">OUEST</text><text x="175" y="239">SUD</text><text x="130" y="142">CIRQUES</text></g><g id="heroPins"></g></svg><div class="traffic-foot"><span id="heroCount">0 signalement(s) localisé(s)</span><span>Positions indicatives</span></div></div></div>
+<div id="heroRealMap" role="img" aria-label="Carte OpenStreetMap de La Réunion et signalements"></div>
+<div class="traffic-foot"><span id="heroCount">0 signalement(s) localisé(s)</span><span>Positions indicatives</span></div></div></div>
 </div>
 <div class="hero-bottom-line"><span></span><span></span><span></span><span></span></div>
 </section>
@@ -748,13 +749,20 @@
     window.adminConfirm=async id=>{if(!isAdmin)return; await updateDoc(doc(db,"signalements",id),{lastConfirmedAt:serverTimestamp(),confirmations:increment(1)});showToast("Événement actualisé.");};
     window.editReport=id=>window.v6Edit(id);
     let reportPosition={}; let map;
+    let heroMap, heroLayer;
     function drawHero(){
-      const pins=document.getElementById('heroPins');if(!pins)return;
+      const el=document.getElementById('heroRealMap');if(!el)return;
+      if(!heroMap && window.L){
+        heroMap=L.map(el,{zoomControl:false,attributionControl:true,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false});
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(heroMap);
+        heroLayer=L.layerGroup().addTo(heroMap);
+        heroMap.fitBounds([[-21.41,55.19],[-20.86,55.86]],{padding:[8,8],animate:false});
+        setTimeout(()=>{heroMap.invalidateSize();heroMap.fitBounds([[-21.41,55.19],[-20.86,55.86]],{padding:[8,8],animate:false});},200);
+      }
       const reports=allReports.filter(r=>!isReportExpired(r)&&Number.isFinite(r.lat)&&Number.isFinite(r.lng));
       const works=allWorks.filter(w=>v6WorkVisible(w)&&Number.isFinite(w.lat)&&Number.isFinite(w.lng));
       const points=[...reports,...works.map(w=>({...w,type:'Travaux'}))];
-      const ns='http://www.w3.org/2000/svg';pins.replaceChildren();
-      points.forEach(p=>{const x=74+(p.lng-55.2)/.48*212,y=225-(p.lat+21.4)/.65*209;if(x<70||x>290||y<12||y>230)return;const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',5);c.setAttribute('fill',CATEGORIES[canonical(p.type)]?.color||'#f5bd3e');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1.5');const t=document.createElementNS(ns,'title');t.textContent=p.axe||canonical(p.type);c.append(t);pins.append(c);});
+      if(heroLayer){heroLayer.clearLayers();points.forEach(p=>{const marker=L.circleMarker([p.lat,p.lng],{radius:6,color:'#fff',weight:2,fillColor:CATEGORIES[canonical(p.type)]?.color||'#f5bd3e',fillOpacity:1,interactive:false});marker.addTo(heroLayer);});}
       document.getElementById('heroCount').textContent=points.length+' signalement(s) localisé(s)';
     }
     function drawMap(){drawHero();
