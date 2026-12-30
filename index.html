@@ -806,26 +806,73 @@
     window.setNotice=async()=>{if(!isAdmin)return;const t=prompt('Message à afficher en haut de page :');if(t!==null&&t.trim())await setDoc(doc(db,'annonces','principale'),{text:t.trim()});};
     window.removeNotice=async()=>{if(isAdmin&&confirm('Supprimer ce message ?'))await deleteDoc(doc(db,'annonces','principale'));};
     const noticeTimer=setInterval(()=>{if(!db)return;clearInterval(noticeTimer);onSnapshot(doc(db,'annonces','principale'),snap=>{v6Notice=snap.exists()?snap.data():null;v6RenderNotice();},()=>{});},500); setInterval(()=>{if(typeof v6Notice!=="undefined")v6RenderNotice();},30000);
+    function formatShareDate(value, date = false) {
+      const ms = getTimestampMs(value);
+      if (!ms) return null;
+      return new Intl.DateTimeFormat('fr-FR', {
+        timeZone: 'Indian/Reunion',
+        ...(date ? {day:'2-digit', month:'2-digit', year:'numeric'} : {hour:'2-digit', minute:'2-digit', hourCycle:'h23'})
+      }).format(new Date(ms)).replace(':','h');
+    }
+
+    function buildWhatsAppReport(rep) {
+      const type = canonical(rep.type);
+      const icon = CATEGORIES[type]?.icon || '⚠️';
+      const appUrl = window.location.origin + window.location.pathname;
+      const parts = ['🚨 *INFOS ROUTES RÉUNION – 974*', '', `${icon} *${type.toUpperCase()}*`, ''];
+      const add = (label, value) => { if (value !== null && value !== undefined && String(value).trim()) parts.push(`${label} : ${value}`); };
+      add('📍 Localisation', rep.axe);
+      add('🗺️ Secteur', rep.secteur);
+      add('🕒 Signalé à', formatShareDate(rep.createdAt));
+      add('📅 Date', formatShareDate(rep.createdAt, true));
+      if (rep.description?.trim()) parts.push('', '⚠️ *Situation :*', rep.description.trim());
+      const details = Array.isArray(rep.details) ? rep.details.filter(Boolean) : [];
+      if (details.length || rep.detailExtra?.trim()) {
+        parts.push('', '🚗 *Précisions :*');
+        details.forEach(x => parts.push('• ' + x));
+        if (rep.detailExtra?.trim()) parts.push('• ' + rep.detailExtra.trim());
+      }
+      if (Number.isFinite(rep.lat) && Number.isFinite(rep.lng)) {
+        add('📍 Position', rep.positionApprox ? 'Approximative' : 'Renseignée');
+        if (!rep.positionApprox) add('🗺️ Voir le lieu', `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(rep.lat + ',' + rep.lng)}`);
+      }
+      if (rep.lastConfirmedAt) {
+        const d = formatShareDate(rep.lastConfirmedAt, true);
+        const t = formatShareDate(rep.lastConfirmedAt);
+        if (d && t) parts.push('', `🔄 Dernière confirmation : ${d} à ${t}`);
+      }
+      if (rep.updatedAt) {
+        const d = formatShareDate(rep.updatedAt, true), t = formatShareDate(rep.updatedAt);
+        if (d && t) add('✏️ Dernière modification', `${d} à ${t}`);
+      }
+      add('👍 Confirmations', rep.confirmations ?? 1);
+      const expiry = isReportExpired(rep);
+      add('🟢 Statut', expiry ? 'Expiré' : 'Non signalé comme terminé');
+      if (rep.expiresAt) {
+        const d = formatShareDate(rep.expiresAt,true), t = formatShareDate(rep.expiresAt);
+        if (d && t) add('⏳ Fin prévue', `${d} à ${t}`);
+      }
+      parts.push('', '━━━━━━━━━━━━━━━', '📲 *Consultez les signalements en direct :*', appUrl, '', '⚠️ Information communautaire susceptible d’évoluer. Restez prudents sur la route.', '', '*Infos Routes Réunion*', 'La route, on la partage ensemble.');
+      return parts.join('\\n');
+    }
+
     window.shareReport = async (reportId) => {
       const rep = allReports.find(r => r.id === reportId);
       if (!rep) return;
-      const appUrl = window.location.origin + window.location.pathname;
-      const text = `🚨 ${rep.type} — ${rep.secteur}\n📍 ${rep.axe}\n${rep.description}\n\nInfos Routes Réunion (974) : ${appUrl}`;
-
+      const text = buildWhatsAppReport(rep);
+      const whatsapp = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      const fallback = () => window.open(whatsapp, '_blank', 'noopener,noreferrer');
       if (navigator.share) {
         try {
-          await navigator.share({
-            title: 'Infos Routes Réunion (974)',
-            text
-          });
+          await navigator.share({text});
           return;
-        } catch {
-          return;
+        } catch (error) {
+          if (error?.name === 'AbortError') return;
         }
       }
-
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      fallback();
     };
+
 
     function updateFacetCounts(containerId,key,items,getValue){
       const container=document.getElementById(containerId);
@@ -1369,7 +1416,7 @@
       const details=()=>{const cat=CATEGORIES[v6Val('v6type')],selected=v6Val('v6type')===type?(r.details||[]):[];document.getElementById('v6details').innerHTML='<legend>Précisions</legend>'+cat.choices.map(x=>'<label><input style="width:auto;display:inline" type="checkbox" value="'+escapeHtml(x)+'"'+(selected.includes(x)?' checked':'')+'> '+escapeHtml(x)+'</label>').join('')+(cat.extra?v6Input('v6extra',cat.extra,v6Val('v6type')===type?r.detailExtra||'':'','text','maxlength="100"'):'');};d.querySelector('#v6type').onchange=details;details();
       const setPos=(lat,lng)=>{v6Draft={...v6Draft,lat,lng,positionMethod:'carte'};document.getElementById('v6lat').value=lat;document.getElementById('v6lng').value=lng;if(v6Picker){if(v6Pin)v6Pin.remove();v6Pin=L.marker([lat,lng]).addTo(v6Picker);}};
       if(window.L){v6Picker=L.map('v6map').setView(Number.isFinite(r.lat)?[r.lat,r.lng]:[-21.115,55.536],Number.isFinite(r.lat)?14:10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(v6Picker);if(Number.isFinite(r.lat))setPos(r.lat,r.lng);v6Picker.on('click',e=>setPos(e.latlng.lat,e.latlng.lng));setTimeout(()=>v6Picker?.invalidateSize(),100);}else document.getElementById('v6map').textContent='Carte indisponible : saisissez les coordonnées.';
-      d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const a=v6Val('v6lat'),b=v6Val('v6lng'),lat=a===''?null:Number(a),lng=b===''?null:Number(b);if((lat===null)!==(lng===null)||(lat!==null&&(lat< -21.5||lat> -20.8||lng<55.1||lng>56))){alert('Position invalide ou hors de La Réunion.');return;}const end=v6Val('v6expiry');if(end&&Date.parse(end)<=Date.now()){alert('Choisissez une expiration future.');return;}const patch={type:v6Val('v6type'),secteur:v6Val('v6sector'),axe:v6Val('v6axe').trim(),description:v6Val('v6desc').trim(),auteur:v6Val('v6author').trim()||'Automobiliste 974',sourceInfo:v6Val('v6source'),details:[...document.querySelectorAll('#v6details input[type=checkbox]:checked')].map(x=>x.value),detailExtra:document.getElementById('v6extra')?.value.trim()||'',lat,lng,positionApprox:lat!==null&&document.getElementById('v6approx').checked,positionMethod:lat===null?null:v6Draft.positionMethod,expiresAt:end?Date.parse(end):null};try{await updateDoc(doc(db,'signalements',id),patch);v6Close();showToast('Signalement modifié.');}catch(err){showToast(err.message,'error');}};
+      d.querySelector('form').onsubmit=async e=>{e.preventDefault();if(!isAdmin)return;const a=v6Val('v6lat'),b=v6Val('v6lng'),lat=a===''?null:Number(a),lng=b===''?null:Number(b);if((lat===null)!==(lng===null)||(lat!==null&&(lat< -21.5||lat> -20.8||lng<55.1||lng>56))){alert('Position invalide ou hors de La Réunion.');return;}const end=v6Val('v6expiry');if(end&&Date.parse(end)<=Date.now()){alert('Choisissez une expiration future.');return;}const patch={type:v6Val('v6type'),secteur:v6Val('v6sector'),axe:v6Val('v6axe').trim(),description:v6Val('v6desc').trim(),auteur:v6Val('v6author').trim()||'Automobiliste 974',sourceInfo:v6Val('v6source'),details:[...document.querySelectorAll('#v6details input[type=checkbox]:checked')].map(x=>x.value),detailExtra:document.getElementById('v6extra')?.value.trim()||'',lat,lng,positionApprox:lat!==null&&document.getElementById('v6approx').checked,positionMethod:lat===null?null:v6Draft.positionMethod,expiresAt:end?Date.parse(end):null,updatedAt:serverTimestamp()};try{await updateDoc(doc(db,'signalements',id),patch);v6Close();showToast('Signalement modifié.');}catch(err){showToast(err.message,'error');}};
     };
     window.v6ClearPosition=()=>{v6Draft={lat:null,lng:null,positionMethod:null};document.getElementById('v6lat').value='';document.getElementById('v6lng').value='';document.getElementById('v6approx').checked=false;if(v6Pin){v6Pin.remove();v6Pin=null;}};
     window.v6Extend=minutes=>{const el=document.getElementById('v6expiry'),base=Math.max(Date.now(),Date.parse(el.value)||0);el.value=toDateTimeLocalValue(base+minutes*60000);};
