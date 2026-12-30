@@ -808,52 +808,43 @@
     const noticeTimer=setInterval(()=>{if(!db)return;clearInterval(noticeTimer);onSnapshot(doc(db,'annonces','principale'),snap=>{v6Notice=snap.exists()?snap.data():null;v6RenderNotice();},()=>{});},500); setInterval(()=>{if(typeof v6Notice!=="undefined")v6RenderNotice();},30000);
     function formatShareDate(value, date = false) {
       const ms = getTimestampMs(value);
-      if (!ms) return null;
-      return new Intl.DateTimeFormat('fr-FR', {
-        timeZone: 'Indian/Reunion',
-        ...(date ? {day:'2-digit', month:'2-digit', year:'numeric'} : {hour:'2-digit', minute:'2-digit', hourCycle:'h23'})
-      }).format(new Date(ms)).replace(':','h');
+      if (!Number.isFinite(ms)) return null;
+      const d = new Date(ms);
+      if (!Number.isFinite(d.getTime())) return null;
+      const fmt = new Intl.DateTimeFormat('fr-FR', date ? {
+        timeZone:'Indian/Reunion', day:'2-digit', month:'2-digit', year:'numeric'
+      } : {
+        timeZone:'Indian/Reunion', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+      });
+      const result = fmt.format(d);
+      return date ? result : result.replace(':','h');
     }
 
     function buildWhatsAppReport(rep) {
       const type = canonical(rep.type);
       const icon = CATEGORIES[type]?.icon || '⚠️';
-      const appUrl = window.location.origin + window.location.pathname;
-      const parts = ['🚨 *INFOS ROUTES RÉUNION – 974*', '', `${icon} *${type.toUpperCase()}*`, ''];
-      const add = (label, value) => { if (value !== null && value !== undefined && String(value).trim()) parts.push(`${label} : ${value}`); };
+      const clean = value => String(value ?? '').trim();
+      const lines = ['🚨 *INFOS ROUTES RÉUNION – 974*', '', `${icon} *${type.toUpperCase()}*`];
+      const add = (label, value) => { if (clean(value)) lines.push('', `*${label} :* ${clean(value)}`); };
       add('📍 Localisation', rep.axe);
       add('🗺️ Secteur', rep.secteur);
       add('🕒 Signalé à', formatShareDate(rep.createdAt));
       add('📅 Date', formatShareDate(rep.createdAt, true));
-      if (rep.description?.trim()) parts.push('', '⚠️ *Situation :*', rep.description.trim());
-      const details = Array.isArray(rep.details) ? rep.details.filter(Boolean) : [];
-      if (details.length || rep.detailExtra?.trim()) {
-        parts.push('', '🚗 *Précisions :*');
-        details.forEach(x => parts.push('• ' + x));
-        if (rep.detailExtra?.trim()) parts.push('• ' + rep.detailExtra.trim());
-      }
-      if (Number.isFinite(rep.lat) && Number.isFinite(rep.lng)) {
-        add('📍 Position', rep.positionApprox ? 'Approximative' : 'Renseignée');
-        if (!rep.positionApprox) add('🗺️ Voir le lieu', `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(rep.lat + ',' + rep.lng)}`);
-      }
-      if (rep.lastConfirmedAt) {
-        const d = formatShareDate(rep.lastConfirmedAt, true);
-        const t = formatShareDate(rep.lastConfirmedAt);
-        if (d && t) parts.push('', `🔄 Dernière confirmation : ${d} à ${t}`);
-      }
-      if (rep.updatedAt) {
-        const d = formatShareDate(rep.updatedAt, true), t = formatShareDate(rep.updatedAt);
-        if (d && t) add('✏️ Dernière modification', `${d} à ${t}`);
-      }
-      add('👍 Confirmations', rep.confirmations ?? 1);
-      const expiry = isReportExpired(rep);
-      add('🟢 Statut', expiry ? 'Expiré' : 'Non signalé comme terminé');
-      if (rep.expiresAt) {
-        const d = formatShareDate(rep.expiresAt,true), t = formatShareDate(rep.expiresAt);
-        if (d && t) add('⏳ Fin prévue', `${d} à ${t}`);
-      }
-      parts.push('', '━━━━━━━━━━━━━━━', '📲 *Consultez les signalements en direct :*', appUrl, '', '⚠️ Information communautaire susceptible d’évoluer. Restez prudents sur la route.', '', '*Infos Routes Réunion*', 'La route, on la partage ensemble.');
-      return parts.join('\\n');
+      if (clean(rep.description)) lines.push('', '⚠️ *Situation :*', clean(rep.description));
+      const details = [...new Set([...(Array.isArray(rep.details) ? rep.details : []), rep.detailExtra].map(clean).filter(Boolean))];
+      if (details.length) lines.push('', '🚗 *Précisions :*', ...details.map(x => '• ' + x));
+      if (rep.positionApprox === true) add('📍 Position', 'Approximative');
+      else if (Number.isFinite(rep.lat) && Number.isFinite(rep.lng)) add('📍 Position', 'Renseignée');
+      const last = formatShareDate(rep.lastConfirmedAt);
+      const lastDate = formatShareDate(rep.lastConfirmedAt, true);
+      const reportDate = formatShareDate(rep.createdAt, true);
+      if (last) add('🔄 Dernière confirmation', lastDate && reportDate && lastDate !== reportDate ? `${lastDate} à ${last}` : last);
+      const count = Number(rep.confirmations);
+      if (Number.isFinite(count) && count > 0) add('👍 Confirmations', count);
+      if (isReportExpired(rep)) add('⚪ Statut', 'Expiré');
+      else add('🟢 Statut', 'Toujours en cours');
+      lines.push('', '━━━━━━━━━━━━━━━', '', '📲 *Consultez les signalements en direct :*', '', 'https://infosroutesreunion.github.io/infos-routes-reunion/', '', '⚠️ Information communautaire susceptible d\'évoluer. Restez prudents sur la route.', '', '*Infos Routes Réunion*', 'La route, on la partage ensemble.');
+      return lines.join('\n');
     }
 
     window.shareReport = async (reportId) => {
