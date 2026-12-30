@@ -865,6 +865,38 @@
     };
 
 
+    function buildWorkShare(work) {
+      const clean = value => String(value ?? '').trim();
+      const state = v6WorkState(work);
+      const lines = ['🚧 *INFOS ROUTES RÉUNION – 974*', '', '🚧 *TRAVAUX ROUTIERS*'];
+      const add = (label, value) => { if (clean(value)) lines.push('', `*${label} :* ${clean(value)}`); };
+      add('📍 Localisation', work.axe);
+      add('🗺️ Secteur', work.secteur);
+      add('🕒 Période', work.periode);
+      const start = formatShareDate(work.startAt, true);
+      const end = formatEndDate(work);
+      if (start) add('📅 Début prévu', start);
+      if (end) add('📅 Fin prévue', end);
+      if (clean(work.description)) add('ℹ️ Informations', work.description);
+      add('🟢 Statut', state === 'a_venir' ? 'À venir' : state === 'termine' ? 'Terminé' : 'En cours');
+      if (work.positionApprox === true) add('📍 Position', 'Approximative');
+      else if (Number.isFinite(work.lat) && Number.isFinite(work.lng)) add('📍 Position', 'Renseignée');
+      lines.push('', '━━━━━━━━━━━━━━━', '', '📲 *Consultez les informations routières en direct :*', '', 'https://infosroutesreunion.github.io/infos-routes-reunion/', '', '⚠️ Information communautaire susceptible d’évoluer. Restez prudents sur la route.', '', '*Infos Routes Réunion*', 'La route, on la partage ensemble.');
+      return lines.join('\n');
+    }
+
+    window.shareWork = async (workId) => {
+      const work = allWorks.find(item => item.id === workId);
+      if (!work) return;
+      const text = buildWorkShare(work);
+      const whatsapp = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Travaux – Infos Routes Réunion', text }); return; }
+        catch (error) { if (error?.name === 'AbortError') return; }
+      }
+      window.open(whatsapp, '_blank', 'noopener,noreferrer');
+    };
+
     function updateFacetCounts(containerId,key,items,getValue){
       const container=document.getElementById(containerId);
       container.querySelectorAll('button').forEach(btn=>{
@@ -1012,8 +1044,9 @@
               <p class="text-xs font-semibold text-teal-800">🕒 ${escapeHtml(w.periode)}${endLabel ? ` • Fin : ${escapeHtml(endLabel)}` : ''}</p>
               <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(w.description)}</p><p class="text-xs font-bold">${escapeHtml(v6StatusLabel(v6WorkState(w)))}</p>
             </div>
-            <div class="text-[11px] text-slate-400 pt-1 border-t border-slate-100">
-              Ajouté ${timeAgo(w.createdAt)}
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-2 border-t border-slate-100">
+              <span>Ajouté ${timeAgo(w.createdAt)}</span>
+              <button onclick="window.shareWork('${w.id}')" title="Partager ces travaux" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">📤 Partager</button>
             </div>
           </article>
         `;
