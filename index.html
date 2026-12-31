@@ -263,7 +263,8 @@
 <style>
 #v6tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.v6btn{border:1px solid #94a3b8;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;background:#f8fafc;color:#172554}#v6dialog{border:0;border-radius:18px;padding:22px;width:min(95vw,650px);max-height:90vh;overflow:auto;color:#10243a;background:white;z-index:5000}#v6dialog::backdrop{background:#0f172a99}#v6dialog label{display:block;margin:10px 0}#v6dialog input,#v6dialog select,#v6dialog textarea{display:block;width:100%;border:1px solid #94a3b8;border-radius:8px;padding:8px}#v6dialog menu{display:flex;flex-wrap:wrap;gap:8px;padding:0}#v6map{height:250px;margin:10px 0;border-radius:12px}#adminMessage[data-level=info]{background:#dbeafe;color:#1e3a8a}#adminMessage[data-level=warning]{background:#fef3c7;color:#78350f}#adminMessage[data-level=danger]{background:#fee2e2;color:#991b1b}#adminMessage[data-level=success]{background:#d1fae5;color:#065f46}
 .home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
-</style></head>
+</style><meta name="application-version" content="7">
+</head>
 <body class="bg-gradient-to-b from-sky-50/70 via-slate-50 to-emerald-50/30 text-slate-900 min-h-screen pb-24">
 <!-- Toast de confirmation visuelle -->
 <div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-300" id="toastBanner">
@@ -277,7 +278,7 @@
 <div class="header-topline"></div>
 <div class="site-header-inner">
 <div class="brand-lockup">
-<button class="brand-mark" onclick="toggleAdmin()" title="Accès Admin" type="button">974</button>
+<button class="brand-mark" onclick="toggleAdmin()" title="Accès Admin" aria-label="Accès administrateur" type="button">974</button>
 <div class="brand-copy">
 <div class="brand-title-row">
 <h1>INFOS ROUTES <span>RÉUNION</span></h1>
@@ -287,7 +288,7 @@
 </div>
 </div>
 <div class="header-actions">
-<span class="hidden admin-pill" id="adminBadge">ADMIN ACTIF</span>
+<button type="button" class="hidden admin-pill" id="adminBadge" onclick="toggleAdmin()">ADMIN ACTIF · Déconnexion</button>
 </div>
 </div>
 <button class="hidden" id="adminNoticeBtn" onclick="window.v6AlertEdit()">📢 Alerte générale</button></header>
@@ -538,13 +539,14 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, getDocs, query, orderBy, limit, serverTimestamp, increment
+      onSnapshot, getDocs, getDoc, runTransaction, query, orderBy, limit, serverTimestamp, increment
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     // =========================================================================
     // RÉGLAGES GÉNÉRAUX, ANTI-SPAM & EXPIRATION AUTO
     // =========================================================================
-    const CFG_REF = "821015";             // Clé de référence locale
+    // V7 : authentification Firebase et autorisation Firestore.
     const EXCLUDE_DEVICE_KEY = "irr_exclude_device"; // Exclusion dédiée de l'appareil
     const SPAM_COOLDOWN_SEC = 120;        // Délai minimum entre 2 publications (120s = 2 min)
     const AUTO_RESOLVE_VOTES = 3;         // Nombre de votes "Terminé" pour masquer un signalement
@@ -570,7 +572,12 @@
     };
 
     let db = null;
-    let isAdmin = localStorage.getItem('irr_admin_mode') === 'true';
+    let isAdmin = false;
+    let auth = null;
+    let authEpoch = 0;
+    let statsUnsub = null;
+    let reportsUnsub = null;
+    let worksUnsub = null;
     let currentReportFilter = 'Tous';
     let currentTypeFilter = 'Tous';
     let currentWorkFilter = 'Tous';
@@ -638,23 +645,68 @@
       renderWorks();
     }
 
-    window.toggleAdmin = () => {
-      if (isAdmin) {
-        isAdmin = false;
-        localStorage.removeItem('irr_admin_mode');
-        updateAdminUI();
-        return;
+    function setAdminState(value) {
+      isAdmin = value;
+      updateAdminUI();
+      drawMap();
+    }
+    function listenStats() {
+      if (statsUnsub) { statsUnsub(); statsUnsub = null; }
+      totalVisits = null;
+      updateVisitsUI();
+      if (isAdmin && db) {
+        statsUnsub = onSnapshot(doc(db,"stats","visites"), snap => {
+          totalVisits = snap.exists() && typeof snap.data().total === "number" ? snap.data().total : 0;
+          updateVisitsUI();
+        }, () => { totalVisits = null; updateVisitsUI(); });
       }
-      const code = prompt('Entrez le code secret Admin :');
-      if (code === null) return;
-      if (code.trim() === CFG_REF) {
-        isAdmin = true;
-        localStorage.setItem('irr_admin_mode', 'true');
-        updateAdminUI();
+    }
+    window.toggleAdmin = async () => {
+      if (!auth) { alert("Authentification indisponible."); return; }
+      if (isAdmin) {
+        try { await signOut(auth); } catch { alert("Déconnexion impossible."); }
       } else {
-        alert('Code Admin incorrect.');
+        const dialog = document.getElementById("adminLogin");
+        dialog.showModal();
+        document.getElementById("adminEmail").focus();
       }
     };
+    document.getElementById("adminLoginForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const error = document.getElementById("adminLoginError");
+      const button = document.getElementById("adminLoginSubmit");
+      error.textContent = "";
+      button.disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("adminEmail").value.trim(), document.getElementById("adminPassword").value);
+        document.getElementById("adminPassword").value = "";
+      } catch {
+        error.textContent = "Connexion refusée ou indisponible. Vérifiez vos identifiants.";
+      } finally { button.disabled = false; }
+    });
+    async function watchAuth(user) {
+      const epoch = ++authEpoch;
+      setAdminState(false);
+      listenStats();
+      if (!user || !db) return;
+      try {
+        const role = await getDoc(doc(db,"admins",user.uid));
+        if (epoch !== authEpoch) return;
+        if (role.exists() && role.data().active === true) {
+          setAdminState(true);
+          listenStats();
+          if (document.getElementById("adminLogin").open) document.getElementById("adminLogin").close();
+          showToast("Connexion administrateur réussie.");
+        } else {
+          await signOut(auth);
+          showToast("Compte non autorisé.", "error");
+        }
+      } catch {
+        if (epoch !== authEpoch) return;
+        try { await signOut(auth); } catch {}
+        showToast("Vérification administrateur impossible.", "error");
+      }
+    }
 
     function getTimestampMs(timestamp) {
       if (!timestamp) return null;
@@ -917,7 +969,7 @@
       const list = document.getElementById('reportsList');
       const votedMap = getVotedMap();
       const allowedReports = allReports.filter(r => ALLOWED_REPORT_TYPES.includes(canonical(r.type)));
-      const activeReports = isAdmin ? allowedReports : allowedReports.filter(r => !isReportExpired(r));
+      const activeReports = (isAdmin ? allowedReports : allowedReports.filter(r => !isReportExpired(r))).filter(r=>r.resolved!==true);
 
       const filtered = activeReports.filter(r => {
         const matchSector = currentReportFilter === 'Tous' || r.secteur === currentReportFilter;
@@ -1067,9 +1119,11 @@
       }
     }
 
-    if(db){
+    function listenWorks(){
+      if (!db) return;
+      if (worksUnsub) worksUnsub();
       const liveWorksQuery=query(collection(db,"travaux"),orderBy("createdAt","desc"));
-      onSnapshot(liveWorksQuery,snapshot=>{
+      worksUnsub=onSnapshot(liveWorksQuery,snapshot=>{
         allWorks=snapshot.docs.map(d=>({id:d.id,...d.data()}));
         renderWorks();drawMap();
       },err=>{
@@ -1224,7 +1278,7 @@
     const ALIASES={"Travaux / Route barrée": "Travaux", "Éboulis / Chaussée dégradée": "Éboulis / Chute de pierres", "Radier submergé / Inondation": "Radier / Inondation", "Danger": "Danger / Obstacle", "Fortes pluies / Brouillard / Vents forts": "Conditions météo"};
     const canonical=t=>ALIASES[t]||t;
     const sameType=(a,b)=>canonical(a)===canonical(b);
-    const visibleReport=r=>ALLOWED_REPORT_TYPES.includes(canonical(r.type))&&(isAdmin||!isReportExpired(r))&&(currentReportFilter==='Tous'||r.secteur===currentReportFilter)&&(currentTypeFilter==='Tous'||sameType(r.type,currentTypeFilter));
+    const visibleReport=r=>r.resolved !== true&&ALLOWED_REPORT_TYPES.includes(canonical(r.type))&&(isAdmin||!isReportExpired(r))&&(currentReportFilter==='Tous'||r.secteur===currentReportFilter)&&(currentTypeFilter==='Tous'||sameType(r.type,currentTypeFilter));
     function detailsHTML(r){
       const choices=Array.isArray(r.details)?r.details:[];
       return '<div class="v5-detail">'+choices.map(x=>'<span>'+escapeHtml(x)+'</span>').join('')+(r.detailExtra?'<p>'+escapeHtml(r.detailExtra)+'</p>':'')+'</div>';
@@ -1383,15 +1437,16 @@
     window.voteResolveReport = async (id, currentResolveVotes) => {
       const votedMap = getVotedMap();
       if (votedMap[id]) return;
-      setVoted(id, 'resolve');
-      const nextVotes = currentResolveVotes + 1;
-      if (nextVotes >= AUTO_RESOLVE_VOTES) {
-        await deleteDoc(doc(db, "signalements", id));
-        showToast("Signalement clôturé.");
-      } else {
-        await updateDoc(doc(db, "signalements", id), { resolveVotes: nextVotes });
+      try {
+        await runTransaction(db, async tx => {
+          const ref=doc(db,"signalements",id), snap=await tx.get(ref);
+          if (!snap.exists() || snap.data().resolved===true) return;
+          const votes=(snap.data().resolveVotes||0)+1;
+          tx.update(ref,{resolveVotes:votes,resolved:votes>=AUTO_RESOLVE_VOTES});
+        });
+        setVoted(id,'resolve');
         showToast("Vote enregistré.");
-      }
+      } catch { showToast("Vote impossible.", "error"); }
     };
 
     window.adminResolveReport = async (id) => {
@@ -1453,17 +1508,13 @@
 
       trackSessionVisit(db);
       loadWorks();
+      listenWorks();
 
-      onSnapshot(doc(db, "stats", "visites"), (snap) => {
-        totalVisits = snap.exists() && typeof snap.data().total === 'number'
-          ? snap.data().total
-          : 0;
-        updateVisitsUI();
-      }, () => {});
-
+      auth = getAuth(app);
+      onAuthStateChanged(auth, watchAuth);
       const qReports = query(collection(db, "signalements"), orderBy("createdAt", "desc"), limit(40));
-      onSnapshot(qReports, (snapshot) => {
-        allReports = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      reportsUnsub = onSnapshot(qReports, (snapshot) => {
+        allReports = snapshot.docs.map(d => ({ id: d.id, ...d.data() })).filter(r=>r.resolved!==true);
         renderReports(); drawMap();
       }, (err) => {
         document.getElementById('configWarningText').textContent = "Erreur Firestore : " + err.message;
@@ -1474,6 +1525,16 @@
       document.getElementById('configWarning').classList.remove('hidden');
     }
   </script>
+<dialog id="adminLogin" aria-labelledby="adminLoginTitle" style="border:0;border-radius:20px;padding:24px;width:min(92vw,420px);box-shadow:0 12px 50px #0005">
+<form id="adminLoginForm" style="display:grid;gap:14px">
+<h2 id="adminLoginTitle" style="font-size:22px;font-weight:800">🔒 Accès administrateur</h2>
+<p>Réservé à la gestion d’Infos Routes Réunion.</p>
+<label>E-mail<input id="adminEmail" type="email" autocomplete="username" required style="display:block;width:100%;border:1px solid #94a3b8;padding:10px;border-radius:8px"></label>
+<label>Mot de passe<input id="adminPassword" type="password" autocomplete="current-password" required style="display:block;width:100%;border:1px solid #94a3b8;padding:10px;border-radius:8px"></label>
+<p id="adminLoginError" role="alert" style="color:#b91c1c"></p>
+<button id="adminLoginSubmit" type="submit" style="background:#102b46;color:white;padding:12px;border-radius:10px">Se connecter</button>
+<button type="button" onclick="document.getElementById('adminLogin').close()">Annuler</button>
+</form></dialog>
 <dialog aria-label="Gestion administrative" id="v6dialog"></dialog>
 </body>
 </html>
