@@ -283,7 +283,27 @@
 <style>
 #v6tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.v6btn{border:1px solid #94a3b8;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;background:#f8fafc;color:#172554}#v6dialog{border:0;border-radius:18px;padding:22px;width:min(95vw,650px);max-height:90vh;overflow:auto;color:#10243a;background:white;z-index:5000}#v6dialog::backdrop{background:#0f172a99}#v6dialog label{display:block;margin:10px 0}#v6dialog input,#v6dialog select,#v6dialog textarea{display:block;width:100%;border:1px solid #94a3b8;border-radius:8px;padding:8px}#v6dialog menu{display:flex;flex-wrap:wrap;gap:8px;padding:0}#v6map{height:250px;margin:10px 0;border-radius:12px}#adminMessage[data-level=info]{background:#dbeafe;color:#1e3a8a}#adminMessage[data-level=warning]{background:#fef3c7;color:#78350f}#adminMessage[data-level=danger]{background:#fee2e2;color:#991b1b}#adminMessage[data-level=success]{background:#d1fae5;color:#065f46}
 .home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
-</style><meta name="application-version" content="9">
+
+/* V10 — trafic automatique et tableau de bord administrateur */
+.traffic-summary{max-width:1100px;margin:14px auto 18px;padding:0 14px}
+.traffic-summary-card{background:#fff;border:1px solid #dbe5ed;border-radius:18px;padding:16px;box-shadow:0 8px 24px #0f172a0a}
+.traffic-state{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px}
+.traffic-dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none}
+.traffic-sector-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:13px}
+.traffic-sector{border:1px solid #e2e8f0;border-radius:12px;padding:9px;background:#f8fafc;min-width:0}
+.traffic-sector strong{display:block;font-size:12px;overflow-wrap:anywhere}.traffic-sector span{font-size:11px;color:#64748b}
+.admin-dashboard{max-width:1100px;margin:14px auto 20px;padding:0 14px}
+.admin-dashboard-inner{background:#f8fafc;border:1px solid #cbd5e1;border-radius:18px;padding:16px}
+.admin-dash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.admin-dash-card{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:12px;min-width:0}
+.admin-dash-card small{display:block;color:#64748b;font-size:11px;font-weight:700}.admin-dash-card strong{display:block;color:#0f3552;font-size:25px;font-weight:900;margin-top:3px}
+.admin-dash-section{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:13px;margin-top:12px}
+.admin-dash-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12px}.admin-dash-row:last-child{border-bottom:0}
+.admin-dash-bar{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;flex:1;max-width:140px}.admin-dash-bar i{display:block;height:100%;border-radius:99px;background:#0e7490}
+@media(max-width:700px){.traffic-sector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.traffic-sector-grid{grid-template-columns:1fr 1fr}.admin-dashboard-inner{padding:10px}}
+
+</style><meta name="application-version" content="10">
 </head>
 <body class="bg-gradient-to-b from-sky-50/70 via-slate-50 to-emerald-50/30 text-slate-900 min-h-screen pb-24">
 <!-- Toast de confirmation visuelle -->
@@ -313,6 +333,40 @@
 </div>
 <div class="flex flex-wrap justify-center gap-2 px-3 pb-2"><button class="hidden v9-action v9-error" id="adminErrorsBtn" type="button" onclick="window.openAdminErrors()">⚠️ Erreurs signalées</button><button class="hidden" id="adminNoticeBtn" onclick="window.v6AlertEdit()">📢 Alerte générale</button></div></header>
 <div class="hidden bg-amber-100 p-4 rounded-xl mb-4" id="adminMessage" role="alert" style="margin:12px auto;max-width:1100px"><strong id="v6AlertTitle">⚠️ ALERTE GÉNÉRALE</strong><p id="messageText" style="white-space:pre-line;margin:8px 0"></p><button class="hidden text-red-700" id="removeMessage" onclick="window.removeNotice()">Supprimer le message</button></div>
+<section class="traffic-summary" aria-live="polite" aria-label="État général du trafic">
+  <div class="traffic-summary-card">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div><p class="text-xs font-black tracking-wider text-slate-500 uppercase">État général du trafic à La Réunion</p><div class="traffic-state mt-1"><i id="trafficGlobalDot" class="traffic-dot" style="background:#16a34a"></i><span id="trafficGlobalLabel">Calcul en cours…</span></div></div>
+      <div class="text-right"><span class="text-xs text-slate-500">Indice de perturbation</span><strong id="trafficGlobalScore" class="block text-xl font-black text-slate-800">—</strong><span id="trafficUpdatedAt" class="text-[11px] text-slate-400">Actualisation automatique</span></div>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-800">Circulation par secteur</h3><span class="text-[11px] text-slate-500">Calculée à partir des événements actifs</span></div>
+    <div id="trafficSectorGrid" class="traffic-sector-grid"></div>
+    <p class="text-[10px] text-slate-400 mt-3">Indicateur communautaire basé sur les signalements disponibles, et non une mesure officielle du trafic.</p>
+  </div>
+</section>
+<section id="adminDashboard" class="admin-dashboard hidden" aria-label="Tableau de bord administrateur">
+ <div class="admin-dashboard-inner">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><p class="text-xs font-black tracking-wider text-sky-800 uppercase">Espace administration</p><h2 class="text-xl font-black text-slate-900">📊 Tableau de bord</h2><p class="text-xs text-slate-500">Vue d’ensemble de l’activité d’Infos Routes Réunion</p></div><button type="button" class="v9-action v9-share" onclick="window.refreshAdminDashboard()">↻ Actualiser</button></div>
+  <div class="admin-dash-grid">
+   <div class="admin-dash-card"><small>Signalements actifs</small><strong id="dashReports">—</strong></div>
+   <div class="admin-dash-card"><small>Travaux en cours</small><strong id="dashWorksCurrent">—</strong></div>
+   <div class="admin-dash-card"><small>Travaux à venir</small><strong id="dashWorksUpcoming">—</strong></div>
+   <div class="admin-dash-card"><small>Erreurs à traiter</small><strong id="dashErrors">—</strong></div>
+   <div class="admin-dash-card"><small>Visites cumulées</small><strong id="dashVisits">—</strong></div>
+   <div class="admin-dash-card"><small>Signalements aujourd’hui*</small><strong id="dashToday">—</strong></div>
+   <div class="admin-dash-card"><small>Secteur le plus actif*</small><strong id="dashTopSector" style="font-size:18px">—</strong></div>
+   <div class="admin-dash-card"><small>Catégorie principale*</small><strong id="dashTopCategory" style="font-size:15px">—</strong></div>
+  </div>
+  <div class="grid md:grid-cols-2 gap-3">
+   <div class="admin-dash-section"><h3 class="font-extrabold text-sm mb-2">📍 Activité par secteur*</h3><div id="dashSectorStats"></div></div>
+   <div class="admin-dash-section"><h3 class="font-extrabold text-sm mb-2">🚦 Signalements par catégorie*</h3><div id="dashCategoryStats"></div></div>
+  </div>
+  <div class="admin-dash-section"><div class="flex flex-wrap justify-between items-center gap-2"><h3 class="font-extrabold text-sm">🕒 Derniers signalements reçus</h3><span class="text-[10px] text-slate-400">Données actuellement chargées</span></div><div id="dashRecentReports" class="mt-1"></div></div>
+  <div class="admin-dash-section"><div class="flex flex-wrap justify-between items-center gap-2"><h3 class="font-extrabold text-sm">⚠️ Dernières erreurs remontées</h3><button type="button" class="text-xs font-bold text-rose-700" onclick="window.openAdminErrors()">Voir toutes les erreurs →</button></div><div id="dashRecentErrors" class="mt-1"></div></div>
+  <div class="flex flex-wrap gap-2 mt-3"><button type="button" class="v9-action v9-error" onclick="window.openAdminErrors()">⚠️ Gérer les erreurs signalées</button><button type="button" class="v9-action v9-share" onclick="window.openWorkModal()">＋ Ajouter des travaux</button></div>
+  <p class="text-[10px] text-slate-400 mt-3">* Statistiques calculées sur les signalements chargés par le site (40 plus récents). Les visites proviennent du compteur existant. Le nombre d’erreurs en attente est calculé par comptage Firestore ; les 5 dernières sont affichées.</p>
+ </div>
+</section>
 <!-- Bandeau d'accueil -->
 <section class="welcome-hero">
 <div class="hero-pattern"></div>
@@ -559,7 +613,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, getDocs, getDoc, runTransaction, query, orderBy, limit, serverTimestamp, increment
+      onSnapshot, getDocs, getDoc, getCountFromServer, runTransaction, query, orderBy, where, limit, serverTimestamp, increment
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -604,6 +658,9 @@
     let allReports = [];
     let allWorks = [];
     let totalVisits = null;
+    let dashboardErrors = null;
+    let dashboardErrorRows = [];
+    let dashboardErrorsLoaded = false;
     let toastTimer = null;
 
     function showToast(message, variant = 'success') {
@@ -661,12 +718,16 @@
       }
       v6AdminFilter();
       updateVisitsUI();
+      document.getElementById('adminDashboard').classList.toggle('hidden',!isAdmin);
       renderReports();
       renderWorks();
+      updateTrafficAndDashboard();
+      if(isAdmin)loadDashboardErrors();
     }
 
     function setAdminState(value) {
       isAdmin = value;
+      if(!value){dashboardErrors=null;dashboardErrorRows=[];dashboardErrorsLoaded=false;}
       updateAdminUI();
       drawMap();
     }
@@ -678,7 +739,8 @@
         statsUnsub = onSnapshot(doc(db,"stats","visites"), snap => {
           totalVisits = snap.exists() && typeof snap.data().total === "number" ? snap.data().total : 0;
           updateVisitsUI();
-        }, () => { totalVisits = null; updateVisitsUI(); });
+          updateTrafficAndDashboard();
+        }, () => { totalVisits = null; updateVisitsUI(); updateTrafficAndDashboard(); });
       }
     }
     window.toggleAdmin = async () => {
@@ -990,6 +1052,7 @@
       const votedMap = getVotedMap();
       const allowedReports = allReports.filter(r => ALLOWED_REPORT_TYPES.includes(canonical(r.type)));
       const activeReports = (isAdmin ? allowedReports : allowedReports.filter(r => !isReportExpired(r))).filter(r=>r.resolved!==true);
+      updateTrafficAndDashboard();
 
       const filtered = activeReports.filter(r => {
         const matchSector = currentReportFilter === 'Tous' || r.secteur === currentReportFilter;
@@ -1063,16 +1126,20 @@
       }).join('');
     }
 
-    // Réévalue les expirations et l'âge affiché toutes les 30 secondes.
+    // Réévalue les expirations, le trafic et l'âge affiché toutes les 30 secondes.
     setInterval(() => {
-      if (allReports.length) renderReports(); drawMap();
-      if (allWorks.length) renderWorks(); v6RenderNotice();
+      if (allReports.length) renderReports();
+      if (allWorks.length) renderWorks();
+      updateTrafficAndDashboard();
+      drawMap();
+      v6RenderNotice();
     }, 30000);
 
     function renderWorks() {
       const list = document.getElementById('worksList');
       const activeWorks = allWorks.filter(w => v6WorkVisible(w));
       document.getElementById('homeWorksCount').textContent=activeWorks.length;
+      updateTrafficAndDashboard();
       const stateWorks = isAdmin && v6WorkFilter==='termine' ? allWorks.filter(v6WorkArchived) : activeWorks.filter(w => v6WorkFilter === 'tous' || v6WorkFilter === v6WorkState(w));
       updateFacetCounts('workSectorFilters','workFilter',stateWorks,w=>w.secteur);
       const filtered = stateWorks.filter(w => currentWorkFilter === 'Tous' || w.secteur === currentWorkFilter); 
@@ -1152,12 +1219,6 @@
       });
     }
     window.refreshWorksManual = () => loadWorks(true);
-
-    setInterval(() => {
-      if (allReports.length) renderReports();
-      if (allWorks.some(w => getWorkEndMs(w) !== null)) renderWorks();
-      drawMap();
-    }, 30000);
 
     window.setReportFilter = (secteur) => {
       currentReportFilter = secteur;
@@ -1298,6 +1359,82 @@
     const ALIASES={"Travaux / Route barrée": "Travaux", "Éboulis / Chaussée dégradée": "Éboulis / Chute de pierres", "Radier submergé / Inondation": "Radier / Inondation", "Danger": "Danger / Obstacle", "Fortes pluies / Brouillard / Vents forts": "Conditions météo"};
     const canonical=t=>ALIASES[t]||t;
     const sameType=(a,b)=>canonical(a)===canonical(b);
+
+    // V10 — calcul local : réutilise les signalements et travaux déjà chargés.
+    const TRAFFIC_SECTORS=['Nord','Ouest','Sud','Est','Cirques & Plaines'];
+    const TRAFFIC_POINTS={
+      'Bouchon / Ralentissement':2,'Accident':4,'Travaux':2,'Route fermée':6,
+      'Éboulis / Chute de pierres':4,'Radier / Inondation':4,'Véhicule en panne':1,
+      'Danger / Obstacle':2,'Conditions météo':2
+    };
+    function trafficLevel(score){return score>=10?{label:'Très perturbé',color:'#dc2626',bg:'#fef2f2'}:score>=4?{label:'Perturbé',color:'#ea8a00',bg:'#fff7ed'}:{label:'Fluide',color:'#16a34a',bg:'#f0fdf4'};}
+    function trafficScoreForSector(sector){
+      let score=0,events=0;
+      const now=Date.now();
+      allReports.filter(r=>r.secteur===sector&&r.resolved!==true&&ALLOWED_REPORT_TYPES.includes(canonical(r.type))&&!isReportExpired(r)).forEach(r=>{
+        const type=canonical(r.type),base=TRAFFIC_POINTS[type]||0;
+        const stamp=getTimestampMs(r.lastConfirmedAt)||getTimestampMs(r.createdAt)||now;
+        const age=Math.max(0,now-stamp);
+        const freshness=age<=30*60000?1:age<=90*60000?0.75:age<=180*60000?0.5:0.25;
+        score+=base*freshness;events++;
+      });
+      allWorks.filter(w=>w.secteur===sector&&v6WorkState(w)==='en_cours').forEach(()=>{score+=2;events++;});
+      return {score,events};
+    }
+    function updateTrafficAndDashboard(){
+      const sectorData=TRAFFIC_SECTORS.map(sector=>({sector,...trafficScoreForSector(sector)}));
+      const total=sectorData.reduce((sum,x)=>sum+x.score,0);
+      const level=trafficLevel(total);
+      const dot=document.getElementById('trafficGlobalDot');
+      if(dot)dot.style.background=level.color;
+      const label=document.getElementById('trafficGlobalLabel');if(label)label.textContent=level.label;
+      const score=document.getElementById('trafficGlobalScore');if(score)score.textContent=(Math.round(total*10)/10).toLocaleString('fr-FR')+' pts';
+      const updated=document.getElementById('trafficUpdatedAt');if(updated)updated.textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+      const grid=document.getElementById('trafficSectorGrid');
+      if(grid)grid.innerHTML=sectorData.map(x=>{const state=trafficLevel(x.score);return `<div class="traffic-sector" style="background:${state.bg};border-color:${state.color}33"><strong>${escapeHtml(x.sector)}</strong><span style="color:${state.color};font-weight:800">${state.label}</span><span class="block">${x.events} événement(s) · ${Math.round(x.score*10)/10} pts</span></div>`;}).join('');
+      if(isAdmin)renderAdminDashboard(sectorData);
+    }
+    function renderAdminDashboard(sectorData){
+      const el=id=>document.getElementById(id);
+      const reports=allReports.filter(r=>r.resolved!==true&&ALLOWED_REPORT_TYPES.includes(canonical(r.type))&&!isReportExpired(r));
+      const currentWorks=allWorks.filter(w=>v6WorkState(w)==='en_cours');
+      const upcomingWorks=allWorks.filter(w=>v6WorkState(w)==='a_venir');
+      const todayStart=new Date();todayStart.setHours(0,0,0,0);
+      const today=allReports.filter(r=>{const t=getTimestampMs(r.createdAt);return t!==null&&t>=todayStart.getTime();}).length;
+      const sectorCounts=TRAFFIC_SECTORS.map(sector=>({sector,count:reports.filter(r=>r.secteur===sector).length+currentWorks.filter(w=>w.secteur===sector).length}));
+      const categoryCounts=ALLOWED_REPORT_TYPES.map(type=>({type,count:reports.filter(r=>canonical(r.type)===type).length})).sort((a,b)=>b.count-a.count);
+      const topSector=[...sectorCounts].sort((a,b)=>b.count-a.count)[0];
+      const topCategory=categoryCounts[0];
+      if(el('dashReports'))el('dashReports').textContent=reports.length;
+      if(el('dashWorksCurrent'))el('dashWorksCurrent').textContent=currentWorks.length;
+      if(el('dashWorksUpcoming'))el('dashWorksUpcoming').textContent=upcomingWorks.length;
+      if(el('dashErrors'))el('dashErrors').textContent=dashboardErrors===null?'…':dashboardErrors;
+      if(el('dashVisits'))el('dashVisits').textContent=totalVisits===null?'—':totalVisits.toLocaleString('fr-FR');
+      if(el('dashToday'))el('dashToday').textContent=today;
+      if(el('dashTopSector'))el('dashTopSector').textContent=topSector&&topSector.count?topSector.sector:'—';
+      if(el('dashTopCategory'))el('dashTopCategory').textContent=topCategory&&topCategory.count?topCategory.type:'—';
+      if(el('dashSectorStats'))el('dashSectorStats').innerHTML=sectorCounts.map(x=>`<div class="admin-dash-row"><span>${escapeHtml(x.sector)}</span><strong>${x.count}</strong></div>`).join('');
+      if(el('dashCategoryStats'))el('dashCategoryStats').innerHTML=categoryCounts.filter(x=>x.count>0).slice(0,6).map(x=>`<div class="admin-dash-row"><span>${escapeHtml(x.type)}</span><strong>${x.count}</strong></div>`).join('')||'<p class="text-xs text-slate-400">Aucun signalement actif.</p>';
+      if(el('dashRecentReports'))el('dashRecentReports').innerHTML=allReports.filter(r=>r.resolved!==true&&ALLOWED_REPORT_TYPES.includes(canonical(r.type))).slice(0,5).map(r=>`<div class="admin-dash-row"><span><strong>${escapeHtml(canonical(r.type))}</strong><br><span class="text-slate-500">${escapeHtml(r.secteur||'Secteur inconnu')} · ${escapeHtml(r.axe||'Axe non précisé')}</span></span><span class="text-slate-400 whitespace-nowrap">${escapeHtml(timeAgo(r.createdAt))}</span></div>`).join('')||'<p class="text-xs text-slate-400">Aucun signalement récent.</p>';
+      const reasonLabels={termine:'Événement terminé',localisation:'Localisation incorrecte',doublon:'Doublon',informations:'Informations incorrectes'};
+      if(el('dashRecentErrors'))el('dashRecentErrors').innerHTML=dashboardErrorRows.filter(x=>x.status!=='traitee').slice(0,5).map(x=>`<div class="admin-dash-row"><span><strong>${escapeHtml(reasonLabels[x.reason]||x.reason||'Erreur signalée')}</strong><br><span class="text-slate-500">${escapeHtml(x.type||'Signalement')} · ${escapeHtml(x.axe||'Axe non précisé')}</span></span><span class="text-slate-400 whitespace-nowrap">${escapeHtml(timeAgo(x.createdAt))}</span></div>`).join('')||'<p class="text-xs text-slate-400">Aucune erreur récente en attente.</p>';
+
+    }
+    async function loadDashboardErrors(force=false){
+      if(!isAdmin||!db||(!force&&dashboardErrorsLoaded))return;
+      dashboardErrorsLoaded=true;
+      try{
+        const [countSnap,recentSnap]=await Promise.all([
+          getCountFromServer(query(collection(db,'erreurs_signalements'),where('status','==','a_traiter'))),
+          getDocs(query(collection(db,'erreurs_signalements'),orderBy('createdAt','desc'),limit(5)))
+        ]);
+        dashboardErrors=countSnap.data().count;
+        dashboardErrorRows=recentSnap.docs.map(d=>d.data());
+      }
+      catch(err){dashboardErrors=null;dashboardErrorRows=[];console.warn('Dashboard erreurs:',err);}
+      updateTrafficAndDashboard();
+    }
+    window.refreshAdminDashboard=async()=>{if(!isAdmin)return;dashboardErrorsLoaded=false;await loadDashboardErrors(true);updateTrafficAndDashboard();showToast('Tableau de bord actualisé.');};
     const visibleReport=r=>r.resolved !== true&&ALLOWED_REPORT_TYPES.includes(canonical(r.type))&&(isAdmin||!isReportExpired(r))&&(currentReportFilter==='Tous'||r.secteur===currentReportFilter)&&(currentTypeFilter==='Tous'||sameType(r.type,currentTypeFilter));
     function detailsHTML(r){
       const choices=Array.isArray(r.details)?r.details:[];
