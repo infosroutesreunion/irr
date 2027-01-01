@@ -1399,10 +1399,25 @@
       return {score,events};
     }
     window.scrollTrafficSectors=(direction)=>{const grid=document.getElementById('trafficSectorGrid');if(grid)grid.scrollBy({left:direction*165,behavior:'smooth'});};
+    // État général : tient compte de la répartition géographique des perturbations.
+    // Un seul secteur touché reste une perturbation localisée, pas un trafic insulaire perturbé.
+    function trafficGlobalLevel(sectorData){
+      const affected=sectorData.filter(x=>x.score>=4).length;
+      const veryAffected=sectorData.filter(x=>x.score>=10).length;
+      if(veryAffected>=2 || affected>=3){
+        return {label:'Très perturbé',color:'#dc2626',bg:'#fef2f2'};
+      }
+      if(affected>=2){
+        return {label:'Perturbé',color:'#ea8a00',bg:'#fff7ed'};
+      }
+      if(affected===1){
+        return {label:'Perturbations localisées',color:'#d97706',bg:'#fffbeb'};
+      }
+      return {label:'Fluide',color:'#16a34a',bg:'#f0fdf4'};
+    }
     function updateTrafficAndDashboard(){
       const sectorData=TRAFFIC_SECTORS.map(sector=>({sector,...trafficScoreForSector(sector)}));
-      const total=sectorData.reduce((sum,x)=>sum+x.score,0);
-      const level=trafficLevel(total);
+      const level=trafficGlobalLevel(sectorData);
       const dot=document.getElementById('trafficGlobalDot');
       if(dot)dot.style.background=level.color;
       const label=document.getElementById('trafficGlobalLabel');if(label)label.textContent=level.label;
