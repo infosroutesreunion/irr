@@ -714,8 +714,15 @@
       }
     }
 
+    function updateAdminErrorButton() {
+      const button = document.getElementById('adminErrorsBtn');
+      if (!button) return;
+      // N'afficher le raccourci en haut que lorsqu'il existe réellement des erreurs à traiter.
+      button.classList.toggle('hidden', !(isAdmin && Number(dashboardErrors) > 0));
+    }
+
     function updateAdminUI() {
-      document.getElementById("adminNoticeBtn").classList.toggle("hidden",!isAdmin); document.getElementById("adminErrorsBtn").classList.toggle("hidden",!isAdmin); document.getElementById("removeMessage").classList.toggle("hidden",!isAdmin);
+      document.getElementById("adminNoticeBtn").classList.toggle("hidden",!isAdmin); updateAdminErrorButton(); document.getElementById("removeMessage").classList.toggle("hidden",!isAdmin);
       const badge = document.getElementById('adminBadge');
       const addWorkBtn = document.getElementById('addWorkBtn');
 
@@ -1442,6 +1449,7 @@
         dashboardErrorRows=recentSnap.docs.map(d=>d.data());
       }
       catch(err){dashboardErrors=null;dashboardErrorRows=[];console.warn('Dashboard erreurs:',err);}
+      updateAdminErrorButton();
       updateTrafficAndDashboard();
     }
     window.refreshAdminDashboard=async()=>{if(!isAdmin)return;dashboardErrorsLoaded=false;await loadDashboardErrors(true);updateTrafficAndDashboard();showToast('Tableau de bord actualisé.');};
