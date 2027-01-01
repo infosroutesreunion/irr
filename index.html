@@ -289,9 +289,14 @@
 .traffic-summary-card{background:#fff;border:1px solid #dbe5ed;border-radius:18px;padding:16px;box-shadow:0 8px 24px #0f172a0a}
 .traffic-state{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px}
 .traffic-dot{width:13px;height:13px;border-radius:50%;display:inline-block;flex:none}
-.traffic-sector-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:13px}
-.traffic-sector{border:1px solid #e2e8f0;border-radius:12px;padding:9px;background:#f8fafc;min-width:0}
+.traffic-sector-wrap{position:relative;margin-top:10px;padding:0 34px}
+.traffic-sector-grid{display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 0 6px}
+.traffic-sector-grid::-webkit-scrollbar{display:none}
+.traffic-sector{border:1px solid #e2e8f0;border-radius:12px;padding:10px;background:#f8fafc;flex:0 0 145px;min-width:0}
 .traffic-sector strong{display:block;font-size:12px;overflow-wrap:anywhere}.traffic-sector span{font-size:11px;color:#64748b}
+.traffic-scroll-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:28px;height:34px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#164e63;font-size:20px;font-weight:900;box-shadow:0 2px 7px #0f172a18;display:grid;place-items:center}
+.traffic-scroll-btn.left{left:0}.traffic-scroll-btn.right{right:0}
+@media(min-width:900px){.traffic-sector-wrap{padding:0}.traffic-sector-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}.traffic-scroll-btn{display:none}}
 .admin-dashboard{max-width:1100px;margin:14px auto 20px;padding:0 14px}
 .admin-dashboard-inner{background:#f8fafc;border:1px solid #cbd5e1;border-radius:18px;padding:16px}
 .admin-dash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -337,10 +342,14 @@
   <div class="traffic-summary-card">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div><p class="text-xs font-black tracking-wider text-slate-500 uppercase">État général du trafic à La Réunion</p><div class="traffic-state mt-1"><i id="trafficGlobalDot" class="traffic-dot" style="background:#16a34a"></i><span id="trafficGlobalLabel">Calcul en cours…</span></div></div>
-      <div class="text-right"><span class="text-xs text-slate-500">Indice de perturbation</span><strong id="trafficGlobalScore" class="block text-xl font-black text-slate-800">—</strong><span id="trafficUpdatedAt" class="text-[11px] text-slate-400">Actualisation automatique</span></div>
+      <div class="text-right"><span id="trafficUpdatedAt" class="text-[11px] text-slate-400">Actualisation automatique</span></div>
     </div>
     <div class="mt-3 flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-extrabold text-slate-800">Circulation par secteur</h3><span class="text-[11px] text-slate-500">Calculée à partir des événements actifs</span></div>
-    <div id="trafficSectorGrid" class="traffic-sector-grid"></div>
+    <div class="traffic-sector-wrap">
+      <button type="button" class="traffic-scroll-btn left" aria-label="Secteur précédent" onclick="window.scrollTrafficSectors(-1)">‹</button>
+      <div id="trafficSectorGrid" class="traffic-sector-grid"></div>
+      <button type="button" class="traffic-scroll-btn right" aria-label="Secteur suivant" onclick="window.scrollTrafficSectors(1)">›</button>
+    </div>
     <p class="text-[10px] text-slate-400 mt-3">Indicateur communautaire basé sur les signalements disponibles, et non une mesure officielle du trafic.</p>
   </div>
 </section>
@@ -1381,6 +1390,7 @@
       allWorks.filter(w=>w.secteur===sector&&v6WorkState(w)==='en_cours').forEach(()=>{score+=2;events++;});
       return {score,events};
     }
+    window.scrollTrafficSectors=(direction)=>{const grid=document.getElementById('trafficSectorGrid');if(grid)grid.scrollBy({left:direction*165,behavior:'smooth'});};
     function updateTrafficAndDashboard(){
       const sectorData=TRAFFIC_SECTORS.map(sector=>({sector,...trafficScoreForSector(sector)}));
       const total=sectorData.reduce((sum,x)=>sum+x.score,0);
@@ -1388,10 +1398,9 @@
       const dot=document.getElementById('trafficGlobalDot');
       if(dot)dot.style.background=level.color;
       const label=document.getElementById('trafficGlobalLabel');if(label)label.textContent=level.label;
-      const score=document.getElementById('trafficGlobalScore');if(score)score.textContent=(Math.round(total*10)/10).toLocaleString('fr-FR')+' pts';
       const updated=document.getElementById('trafficUpdatedAt');if(updated)updated.textContent='Mis à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
       const grid=document.getElementById('trafficSectorGrid');
-      if(grid)grid.innerHTML=sectorData.map(x=>{const state=trafficLevel(x.score);return `<div class="traffic-sector" style="background:${state.bg};border-color:${state.color}33"><strong>${escapeHtml(x.sector)}</strong><span style="color:${state.color};font-weight:800">${state.label}</span><span class="block">${x.events} événement(s) · ${Math.round(x.score*10)/10} pts</span></div>`;}).join('');
+      if(grid)grid.innerHTML=sectorData.map(x=>{const state=trafficLevel(x.score);return `<div class="traffic-sector" style="background:${state.bg};border-color:${state.color}33"><strong>${escapeHtml(x.sector)}</strong><span style="color:${state.color};font-weight:800">${state.label}</span><span class="block">${x.events} événement(s)</span></div>`;}).join('');
       if(isAdmin)renderAdminDashboard(sectorData);
     }
     function renderAdminDashboard(sectorData){
