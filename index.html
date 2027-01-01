@@ -250,6 +250,26 @@
     }
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   .home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
+
+/* V9 — boutons de signalement : hiérarchie claire et tactile */
+.v9-report-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.v9-action{min-height:42px;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.25;font-weight:800;border:1px solid;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s;text-decoration:none}
+.v9-action:active{transform:scale(.98)}
+.v9-action:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.v9-action:disabled{opacity:.6;cursor:not-allowed}
+.v9-confirm{background:#e8f8ef;border-color:#a7e4bf;color:#12643a}
+.v9-confirm:hover{background:#d3f3df}
+.v9-share{background:#f1f5f9;border-color:#dbe3eb;color:#334155}
+.v9-share:hover{background:#e2e8f0}
+.v9-error{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.v9-error:hover{background:#ffedd5}
+.v9-resolve{background:#fff;border-color:#e2e8f0;color:#64748b}
+.v9-admin-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+#reportErrorDialog,#adminErrorsDialog{border:0;border-radius:20px;padding:22px;width:min(94vw,480px);max-height:88vh;overflow:auto;box-shadow:0 12px 50px #0005;color:#10243a}
+#reportErrorDialog::backdrop,#adminErrorsDialog::backdrop{background:#0f172a99}
+#reportErrorDialog label{display:block;font-size:13px;font-weight:700;margin:12px 0}
+#reportErrorDialog select,#reportErrorDialog textarea{display:block;width:100%;margin-top:5px;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:white}
+@media(max-width:520px){.v9-report-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}.v9-action{width:100%;min-height:44px}.v9-confirm{grid-column:1/-1}.v9-admin-actions{display:grid;grid-template-columns:1fr 1fr}.v9-admin-actions .v9-action{width:100%}}
 </style>
 <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style id="v5">
@@ -263,7 +283,7 @@
 <style>
 #v6tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.v6btn{border:1px solid #94a3b8;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600;background:#f8fafc;color:#172554}#v6dialog{border:0;border-radius:18px;padding:22px;width:min(95vw,650px);max-height:90vh;overflow:auto;color:#10243a;background:white;z-index:5000}#v6dialog::backdrop{background:#0f172a99}#v6dialog label{display:block;margin:10px 0}#v6dialog input,#v6dialog select,#v6dialog textarea{display:block;width:100%;border:1px solid #94a3b8;border-radius:8px;padding:8px}#v6dialog menu{display:flex;flex-wrap:wrap;gap:8px;padding:0}#v6map{height:250px;margin:10px 0;border-radius:12px}#adminMessage[data-level=info]{background:#dbeafe;color:#1e3a8a}#adminMessage[data-level=warning]{background:#fef3c7;color:#78350f}#adminMessage[data-level=danger]{background:#fee2e2;color:#991b1b}#adminMessage[data-level=success]{background:#d1fae5;color:#065f46}
 .home-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.home-overview>div{background:white;border:1px solid #dce5eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px}.home-overview>div span{font-size:12px;font-weight:700;color:#476174}.home-overview strong{font-size:26px;line-height:1;color:#0c4a6e}.home-overview p{grid-column:1/-1;font-size:12px;color:#526b7b;margin:0}.work-state-filter{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:#164e63}.quick-nav a{min-width:0}.quick-nav a:focus-visible,.hero-report-button:focus-visible{outline:3px solid #e99a24;outline-offset:3px}@media(max-width:480px){.quick-nav{gap:6px}.quick-nav a{font-size:11px;padding:10px 4px}.home-overview>div{padding:10px}.home-overview>div span{font-size:11px}.work-state-filter{flex-wrap:wrap}}
-</style><meta name="application-version" content="7">
+</style><meta name="application-version" content="9">
 </head>
 <body class="bg-gradient-to-b from-sky-50/70 via-slate-50 to-emerald-50/30 text-slate-900 min-h-screen pb-24">
 <!-- Toast de confirmation visuelle -->
@@ -291,7 +311,7 @@
 <button type="button" class="hidden admin-pill" id="adminBadge" onclick="toggleAdmin()">ADMIN ACTIF · Déconnexion</button>
 </div>
 </div>
-<button class="hidden" id="adminNoticeBtn" onclick="window.v6AlertEdit()">📢 Alerte générale</button></header>
+<div class="flex flex-wrap justify-center gap-2 px-3 pb-2"><button class="hidden v9-action v9-error" id="adminErrorsBtn" type="button" onclick="window.openAdminErrors()">⚠️ Erreurs signalées</button><button class="hidden" id="adminNoticeBtn" onclick="window.v6AlertEdit()">📢 Alerte générale</button></div></header>
 <div class="hidden bg-amber-100 p-4 rounded-xl mb-4" id="adminMessage" role="alert" style="margin:12px auto;max-width:1100px"><strong id="v6AlertTitle">⚠️ ALERTE GÉNÉRALE</strong><p id="messageText" style="white-space:pre-line;margin:8px 0"></p><button class="hidden text-red-700" id="removeMessage" onclick="window.removeNotice()">Supprimer le message</button></div>
 <!-- Bandeau d'accueil -->
 <section class="welcome-hero">
@@ -628,7 +648,7 @@
     }
 
     function updateAdminUI() {
-      document.getElementById("adminNoticeBtn").classList.toggle("hidden",!isAdmin); document.getElementById("removeMessage").classList.toggle("hidden",!isAdmin);
+      document.getElementById("adminNoticeBtn").classList.toggle("hidden",!isAdmin); document.getElementById("adminErrorsBtn").classList.toggle("hidden",!isAdmin); document.getElementById("removeMessage").classList.toggle("hidden",!isAdmin);
       const badge = document.getElementById('adminBadge');
       const addWorkBtn = document.getElementById('addWorkBtn');
 
@@ -1017,23 +1037,23 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
-              <div class="flex items-center gap-2">
-                <button onclick="window.confirmReport('${rep.id}')" ${userVote ? 'disabled' : ''} class="${userVote === 'confirm' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'} disabled:opacity-75 border text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5">
+            <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
+              <div class="v9-report-actions">
+                <button type="button" onclick="window.confirmReport('${rep.id}')" ${userVote ? 'disabled' : ''} aria-label="Confirmer que cet événement est toujours en cours" class="v9-action v9-confirm ${userVote === 'confirm' ? 'ring-2 ring-emerald-300' : ''}">
                   <span>👍 Toujours en cours</span>
-                  <span class="${userVote === 'confirm' ? 'bg-white text-emerald-700' : 'bg-emerald-600 text-white'} px-1.5 py-0.5 rounded-md text-[11px]">${rep.confirmations || 1}</span>
+                  <span class="bg-emerald-700 text-white px-2 py-1 rounded-lg text-[11px]">${rep.confirmations || 1}</span>
                 </button>
-                <button onclick="window.shareReport('${rep.id}')" title="Partager ce signalement" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-2.5 py-2 rounded-xl transition cursor-pointer">
-                  📤 Partager
-                </button>
+                <button type="button" onclick="window.shareReport('${rep.id}')" title="Partager ce signalement" class="v9-action v9-share">📤 Partager</button>
+                <button type="button" onclick="window.openReportError('${rep.id}')" title="Signaler une erreur dans cette information" class="v9-action v9-error">⚠️ Signaler une erreur</button>
               </div>
-
               ${isAdmin ? `
-                <button onclick="window.adminConfirm('${rep.id}')" class="bg-emerald-600 text-white rounded-xl px-3 py-2">✓ Toujours là</button><button onclick="window.editReport('${rep.id}')" class="bg-indigo-100 rounded-xl px-3 py-2">✏️ Modifier</button><button onclick="window.adminResolveReport('${rep.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm cursor-pointer">
-                  🗑️ Terminé (Admin)
-                </button>
+                <div class="v9-admin-actions">
+                  <button type="button" onclick="window.adminConfirm('${rep.id}')" class="v9-action v9-confirm">✓ Toujours là</button>
+                  <button type="button" onclick="window.editReport('${rep.id}')" class="v9-action bg-indigo-50 border-indigo-200 text-indigo-800">✏️ Modifier</button>
+                  <button type="button" onclick="window.adminResolveReport('${rep.id}')" class="v9-action bg-rose-600 border-rose-700 text-white">🗑️ Terminé (Admin)</button>
+                </div>
               ` : `
-                <button onclick="window.voteResolveReport('${rep.id}', ${resolveVotes})" ${userVote ? 'disabled' : ''} class="${userVote === 'resolve' ? 'text-slate-700 font-bold' : 'text-slate-500 hover:text-slate-800'} disabled:opacity-60 text-xs font-medium px-2 py-1 cursor-pointer">
+                <button type="button" onclick="window.voteResolveReport('${rep.id}', ${resolveVotes})" ${userVote ? 'disabled' : ''} class="v9-action v9-resolve self-start sm:self-end">
                   ✓ Terminé ? (${resolveVotes}/${AUTO_RESOLVE_VOTES})
                 </button>
               `}
@@ -1500,6 +1520,55 @@
     window.v6ClearPosition=()=>{v6Draft={lat:null,lng:null,positionMethod:null};document.getElementById('v6lat').value='';document.getElementById('v6lng').value='';document.getElementById('v6approx').checked=false;if(v6Pin){v6Pin.remove();v6Pin=null;}};
     window.v6Extend=minutes=>{const el=document.getElementById('v6expiry'),base=Math.max(Date.now(),Date.parse(el.value)||0);el.value=toDateTimeLocalValue(base+minutes*60000);};
 
+    // V9 — signalement d'erreur : aucune suppression automatique du signalement concerné.
+    window.openReportError = (reportId) => {
+      const report = allReports.find(r => r.id === reportId);
+      if (!report) { showToast("Ce signalement n'est plus disponible.", "error"); return; }
+      document.getElementById('errorReportId').value = reportId;
+      document.getElementById('errorReportSummary').textContent = `${canonical(report.type)} · ${report.axe} · ${report.secteur}`;
+      document.getElementById('errorReportReason').value = '';
+      document.getElementById('errorReportDetails').value = '';
+      document.getElementById('errorReportStatus').textContent = '';
+      document.getElementById('reportErrorDialog').showModal();
+    };
+    document.getElementById('reportErrorForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const reason = document.getElementById('errorReportReason').value;
+      const reportId = document.getElementById('errorReportId').value;
+      if (!reason || !reportId || !db) return;
+      const report = allReports.find(r => r.id === reportId);
+      if (!report) { document.getElementById('errorReportStatus').textContent = "Ce signalement n'est plus disponible."; return; }
+      const submit = document.getElementById('errorReportSubmit'); submit.disabled = true;
+      try {
+        await addDoc(collection(db, 'erreurs_signalements'), {
+          reportId, type: canonical(report.type), axe: report.axe || '', secteur: report.secteur || '',
+          reason, details: document.getElementById('errorReportDetails').value.trim().slice(0,500),
+          status: 'a_traiter', createdAt: serverTimestamp()
+        });
+        document.getElementById('reportErrorDialog').close();
+        showToast('Merci ! Votre signalement d’erreur a été transmis.');
+      } catch (err) {
+        document.getElementById('errorReportStatus').textContent = "Envoi impossible. La collection erreurs_signalements doit être autorisée dans les règles Firestore.";
+      } finally { submit.disabled = false; }
+    });
+    window.openAdminErrors = async () => {
+      if (!isAdmin || !db) return;
+      const dialog = document.getElementById('adminErrorsDialog');
+      const list = document.getElementById('adminErrorsList');
+      list.innerHTML = '<p>Chargement des erreurs signalées…</p>'; dialog.showModal();
+      try {
+        const snap = await getDocs(query(collection(db,'erreurs_signalements'),orderBy('createdAt','desc'),limit(50)));
+        const rows = snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=='traitee');
+        const labels = {termine:'Signalement terminé',localisation:'Localisation incorrecte',doublon:'Doublon',informations:'Informations incorrectes'};
+        list.innerHTML = rows.length ? rows.map(x=>`<article class="border border-slate-200 rounded-xl p-3 mb-3"><p class="font-bold">${escapeHtml(x.type||'Signalement')} · ${escapeHtml(x.axe||'')}</p><p class="text-sm text-slate-600 mt-1">${escapeHtml(x.secteur||'')} — ${escapeHtml(labels[x.reason]||x.reason||'Motif non précisé')}</p>${x.details?`<p class="text-sm mt-2">${escapeHtml(x.details)}</p>`:''}<p class="text-xs text-slate-400 mt-2">Référence : ${escapeHtml(x.reportId||'')}</p><button class="v9-action v9-confirm mt-3" type="button" onclick="window.resolveReportError('${x.id}')">✓ Marquer comme traité</button></article>`).join('') : '<p class="text-sm text-slate-500">Aucune erreur en attente. 👍</p>';
+      } catch(err) { list.innerHTML = '<p class="text-sm text-rose-700">Impossible de charger les erreurs. Vérifiez les règles Firestore de la collection erreurs_signalements.</p>'; }
+    };
+    window.resolveReportError = async id => {
+      if (!isAdmin || !db) return;
+      try { await updateDoc(doc(db,'erreurs_signalements',id),{status:'traitee',treatedAt:serverTimestamp()}); window.openAdminErrors(); }
+      catch(err) { showToast("Impossible de mettre à jour cette erreur.","error"); }
+    };
+
     v6Init(); updateAdminUI();
 
     try {
@@ -1525,6 +1594,32 @@
       document.getElementById('configWarning').classList.remove('hidden');
     }
   </script>
+<dialog id="reportErrorDialog" aria-labelledby="reportErrorTitle">
+  <form id="reportErrorForm">
+    <h2 id="reportErrorTitle" class="text-xl font-black mb-2">⚠️ Signaler une erreur</h2>
+    <p id="errorReportSummary" class="text-sm text-slate-600 mb-4"></p>
+    <input type="hidden" id="errorReportId">
+    <label for="errorReportReason">Quel est le problème ?</label>
+    <select id="errorReportReason" required>
+      <option value="">Choisir un motif</option>
+      <option value="termine">Ce signalement est terminé</option>
+      <option value="localisation">La localisation est incorrecte</option>
+      <option value="doublon">C'est un doublon</option>
+      <option value="informations">Les informations sont incorrectes</option>
+    </select>
+    <label for="errorReportDetails">Précisions (facultatif)</label>
+    <textarea id="errorReportDetails" rows="3" maxlength="500" placeholder="Ajoutez une précision si nécessaire…"></textarea>
+    <p id="errorReportStatus" role="status" class="text-sm text-rose-700 mt-2"></p>
+    <div class="flex flex-wrap justify-end gap-2 mt-4">
+      <button type="button" class="v9-action v9-share" onclick="document.getElementById('reportErrorDialog').close()">Annuler</button>
+      <button id="errorReportSubmit" type="submit" class="v9-action v9-error">Envoyer le signalement</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="adminErrorsDialog" aria-labelledby="adminErrorsTitle">
+  <div class="flex items-center justify-between gap-3 mb-4"><h2 id="adminErrorsTitle" class="text-xl font-black">⚠️ Erreurs signalées</h2><button type="button" class="v9-action v9-share" onclick="document.getElementById('adminErrorsDialog').close()">Fermer</button></div>
+  <div id="adminErrorsList"></div>
+</dialog>
 <dialog id="adminLogin" aria-labelledby="adminLoginTitle" style="border:0;border-radius:20px;padding:24px;width:min(92vw,420px);box-shadow:0 12px 50px #0005">
 <form id="adminLoginForm" style="display:grid;gap:14px">
 <h2 id="adminLoginTitle" style="font-size:22px;font-weight:800">🔒 Accès administrateur</h2>
